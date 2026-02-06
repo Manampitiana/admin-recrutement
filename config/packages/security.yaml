@@ -1,0 +1,67 @@
+# config/packages/security.yaml
+security:
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+        App\Entity\Users:
+            algorithm: auto
+
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\Users
+                property: email
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        admin:
+            pattern: ^/admin
+            provider: app_user_provider
+            form_login:
+                login_path: admin_login
+                # Symfony va générer automatiquement /admin/login_check
+                check_path: /admin/login_check
+                default_target_path: admin_dashboard
+                enable_csrf: true
+            logout:
+                path: admin_logout
+                target: admin_login
+                invalidate_session: true
+
+        main:
+            lazy: true
+            # provider: admin_provider
+            provider: app_user_provider
+
+    access_control:
+        # Login/logout admin accessible sans authentification
+        - { path: ^/admin/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/admin/logout$, roles: PUBLIC_ACCESS }
+        - { path: ^/admin/login_check$, roles: PUBLIC_ACCESS }
+        
+        # Zone admin nécessite ROLE_ADMIN (MAIS attention au loop!)
+        # Problème: /admin redirige vers /admin/login si pas connecté
+        # Mais /admin/login vérifie si déjà admin et redirige vers /admin
+        # => LOOP INFINI!
+        
+        # Solution 1: Enlève cette ligne temporairement
+        # - { path: ^/admin, roles: ROLE_ADMIN }
+        
+        # Solution 2: Utilise une regex plus précise
+        - { path: ^/admin/(?!login|logout|login_check), roles: ROLE_ADMIN }
+        
+        # Routes publiques
+        - { path: ^/$, roles: PUBLIC_ACCESS }
+        - { path: ^/candidat/inscription$, roles: PUBLIC_ACCESS }
+        - { path: ^/entreprise/inscription$, roles: PUBLIC_ACCESS }
+
+when@test:
+    security:
+        password_hashers:
+            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+                algorithm: auto
+                cost: 4
+                time_cost: 3
+                memory_cost: 10

@@ -1,0 +1,781 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administrator-Dashboard – VIETALL{% endblock %}
+
+{% block styles %}
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@3.7.3/dist/full.css" rel="stylesheet" type="text/css" />
+    
+    <style>
+        :root {
+            /* Couleurs dark mode */
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --info: #0ea5e9;
+            --border: #334155;
+        }
+        
+        /* Mode sombre par défaut */
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+        
+        /* Header dark */
+        .header-dark {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        /* Navigation active */
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white !important;
+            border: none;
+        }
+        
+        /* Cartes statistiques */
+        .stat-card-dark {
+            background: linear-gradient(145deg, #1e293b, #172033);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card-dark:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-primary);
+        }
+        
+        .stat-card-dark::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        }
+        
+        /* Icon circles */
+        .icon-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .icon-primary {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--accent-primary);
+        }
+        
+        .icon-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+        
+        .icon-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+        
+        .icon-info {
+            background: rgba(14, 165, 233, 0.2);
+            color: var(--info);
+        }
+        
+        /* Badges dark */
+        .badge-dark {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .badge-dark.success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .badge-dark.warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        .badge-dark.info {
+            background: rgba(14, 165, 233, 0.2);
+            color: var(--info);
+            border: 1px solid rgba(14, 165, 233, 0.3);
+        }
+        
+        /* Boutons dark */
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Timeline des activités */
+        .timeline-dark {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .timeline-dark::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--accent-primary), transparent);
+        }
+        
+        .timeline-item-dark {
+            position: relative;
+            margin-bottom: 1.5rem;
+            padding-left: 1rem;
+        }
+        
+        .timeline-item-dark::before {
+            content: '';
+            position: absolute;
+            left: -0.5rem;
+            top: 0.5rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            border: 2px solid var(--bg-card);
+        }
+        
+        /* Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        /* Logo gradient */
+        .logo-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-primary);
+            border-radius: 4px;
+        }
+        
+        /* Shimmer effect */
+        .shimmer {
+            background: linear-gradient(
+                90deg,
+                var(--bg-secondary) 25%,
+                var(--border) 50%,
+                var(--bg-secondary) 75%
+            );
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+    
+{% endblock %}
+
+{% block body %}
+<!-- Kopfzeile -->
+
+
+<!-- Hauptinhalt -->
+<main class="min-h-screen bg-gradient-to-br from-gray-900 to-slate-900">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Willkommensbanner -->
+        <div class="mb-8 animate-fade-in-up">
+            <div class="glass-dark rounded-2xl p-6 border border-gray-700">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div>
+                        <h1 class="text-3xl font-bold text-white mb-2">Willkommen, Administrator</h1>
+                        <p class="text-gray-400">Verwalten Sie Ihre Rekrutierungsplattform von diesem Dashboard aus</p>
+                    </div>
+                    <div class="mt-4 md:mt-0">
+                        <span class="text-sm text-gray-400 mr-4">
+                            <i class="fas fa-calendar mr-1"></i>{{ "now"|date("d/m/Y") }}
+                        </span>
+                        <span class="text-sm text-gray-400">
+                            <i class="fas fa-clock mr-1"></i><span id="current-time">{{ "now"|date("H:i") }}</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hauptstatistiken -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Kandidaten -->
+            <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.1s">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <p class="text-sm text-gray-400 uppercase tracking-wider">Kandidaten</p>
+                        <h3 class="text-3xl font-bold mt-2 text-white">{{ stats.candidates.total }}</h3>
+                    </div>
+                    <div class="icon-circle icon-primary">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+                <div class="flex space-x-2">
+                    <span class="badge-dark success">{{ stats.candidates.validated }} bestätigt</span>
+                    <span class="badge-dark warning">{{ stats.candidates.pending }} ausstehend</span>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-700">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-400">Fortschritt</span>
+                        <span class="text-sm font-semibold text-green-400">
+                            {% if stats.candidates.total > 0 %}
+                                {{ ((stats.candidates.validated / stats.candidates.total) * 100)|round }}%
+                            {% else %}
+                                0%
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="h-1.5 bg-gray-700 rounded-full mt-2 overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-green-500 to-emerald-600 rounded-full"
+                             style="width: {% if stats.candidates.total > 0 %}{{ (stats.candidates.validated / stats.candidates.total * 100) }}%{% else %}0%{% endif %}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unternehmen -->
+            <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.2s">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <p class="text-sm text-gray-400 uppercase tracking-wider">Unternehmen</p>
+                        <h3 class="text-3xl font-bold mt-2 text-white">{{ stats.companies.total }}</h3>
+                    </div>
+                    <div class="icon-circle icon-success">
+                        <i class="fas fa-building"></i>
+                    </div>
+                </div>
+                <div class="flex space-x-2">
+                    <span class="badge-dark success">{{ stats.companies.validated }} bestätigt</span>
+                    <span class="badge-dark warning">{{ stats.companies.pending }} ausstehend</span>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-700">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-400">Fortschritt</span>
+                        <span class="text-sm font-semibold text-blue-400">
+                            {% if stats.companies.total > 0 %}
+                                {{ ((stats.companies.validated / stats.companies.total) * 100)|round }}%
+                            {% else %}
+                                0%
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="h-1.5 bg-gray-700 rounded-full mt-2 overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-blue-500 to-cyan-600 rounded-full"
+                             style="width: {% if stats.companies.total > 0 %}{{ (stats.companies.validated / stats.companies.total * 100) }}%{% else %}0%{% endif %}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Anfragen -->
+            <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.3s">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <p class="text-sm text-gray-400 uppercase tracking-wider">Anfragen</p>
+                        <h3 class="text-3xl font-bold mt-2 text-white">
+                            {{ stats.interests.total is defined ? stats.interests.total : 0 }}
+                        </h3>
+                    </div>
+                    <div class="icon-circle icon-warning">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                </div>
+                <div class="flex space-x-2">
+                    <span class="badge-dark warning">
+                        {{ stats.interests.pending is defined ? stats.interests.pending : 0 }} ausstehend
+                    </span>
+                    <span class="badge-dark info">
+                        {{ stats.interests.processed is defined ? stats.interests.processed : 0 }} bearbeitet
+                    </span>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-700">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-400">Bearbeitungsrate</span>
+                        <span class="text-sm font-semibold text-yellow-400">
+                            {% set total = stats.interests.total is defined ? stats.interests.total : 0 %}
+                            {% set processed = stats.interests.processed is defined ? stats.interests.processed : 0 %}
+                            {% if total > 0 %}
+                                {{ (processed / total * 100)|round(1) }}%
+                            {% else %}
+                                0%
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="h-1.5 bg-gray-700 rounded-full mt-2 overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-yellow-500 to-orange-600 rounded-full"
+                            style="width: {% set total = stats.interests.total is defined ? stats.interests.total : 0 %}{% set processed = stats.interests.processed is defined ? stats.interests.processed : 0 %}{% if total > 0 %}{{ (processed / total * 100) }}%{% else %}0%{% endif %}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schnellaktionen -->
+            <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.4s">
+                <div class="mb-4">
+                    <p class="text-sm text-gray-400 uppercase tracking-wider mb-3">Schnellaktionen</p>
+                    <div class="space-y-3">
+                        <a href="{{ path('admin_candidate_index') }}" 
+                           class="btn-gradient block w-full text-center py-3 rounded-lg transition-all duration-300 hover:opacity-90" title="Kandidaten verwalten">
+                            <i class="fas fa-users mr-2"></i> Kandidaten verwalten
+                        </a>
+                        <a href="{{ path('admin_companies_index') }}" 
+                           class="btn-gradient block w-full text-center py-3 truncate rounded-lg transition-all duration-300 hover:opacity-90"
+                           style="background: linear-gradient(135deg, var(--success), var(--info))" title="Unternehmen verwalten">
+                            <i class="fas fa-building mr-2"></i> Unternehmen verwalten
+                        </a>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <a href="{{ path('admin_offres_index') }}" class="text-sm text-gray-400 hover:text-white transition-colors">
+                        <i class="fas fa-plus mr-1"></i> Stelle erstellen
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Zweite Reihe -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <!-- Letzte Aktivitäten -->
+            <div class="lg:col-span-2">
+                <div class="glass-dark rounded-2xl p-6 h-full border border-gray-700">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-bold text-white">
+                            <i class="fas fa-history mr-2 text-blue-400"></i>
+                            Letzte Aktivitäten
+                        </h2>
+                        <span class="text-sm text-gray-400">Letzte 24 Stunden</span>
+                    </div>
+                    
+                    <div class="timeline-dark">
+                        {% for activity in activities|slice(0, 6) %}
+                        <div class="timeline-item-dark animate-fade-in-up" style="animation-delay: {{ loop.index * 0.1 }}s">
+                            <div class="flex items-center p-3 hover:bg-gray-800/50 rounded-lg transition-colors">
+                                <div class="flex-shrink-0 mr-4">
+                                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br 
+                                        {% if activity.color == 'success' %}from-green-500 to-emerald-600
+                                        {% elseif activity.color == 'warning' %}from-yellow-500 to-orange-600
+                                        {% elseif activity.color == 'info' %}from-blue-500 to-cyan-600
+                                        {% elseif activity.color == 'primary' %}from-blue-500 to-purple-600
+                                        {% else %}from-gray-500 to-gray-600{% endif %}
+                                        flex items-center justify-center">
+                                        <i class="fas fa-{{ activity.icon }} text-white"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow">
+                                    <p class="font-medium text-white">{{ activity.text }}</p>
+                                    <div class="flex items-center mt-1">
+                                        <span class="text-sm text-gray-400">
+                                            <i class="fas fa-clock mr-1"></i>Vor {{ activity.time }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="flex-shrink-0">
+                                    <span class="text-xs px-3 py-1 rounded-full 
+                                        {% if activity.color == 'success' %}bg-green-900/30 text-green-400
+                                        {% elseif activity.color == 'warning' %}bg-yellow-900/30 text-yellow-400
+                                        {% elseif activity.color == 'info' %}bg-blue-900/30 text-blue-400
+                                        {% elseif activity.color == 'primary' %}bg-purple-900/30 text-purple-400
+                                        {% else %}bg-gray-900/30 text-gray-400{% endif %}">
+                                        {% if activity.type == 'candidate' %}Kandidat
+                                        {% elseif activity.type == 'company' %}Unternehmen
+                                        {% elseif activity.type == 'interest' %}Anfrage
+                                        {% elseif activity.type == 'validation' %}Bestätigung
+                                        {% else %}{{ activity.type|default('Aktivität')|title }}
+                                        {% endif %}
+                                    </span>
+                                
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-8">
+                            <i class="fas fa-inbox text-gray-500 text-4xl mb-3"></i>
+                            <p class="text-gray-400">Keine aktuellen Aktivitäten</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detaillierte Statistiken -->
+            <div >
+                <div class="glass-dark rounded-2xl p-6 mb-6 border border-gray-700 truncate">
+                    <h2 class="text-xl font-bold text-white mb-6">
+                        <i class="fas fa-chart-pie mr-2 text-green-400"></i>
+                        Statistiken
+                    </h2>
+                    
+                    <!-- Kreisdiagramm -->
+                    <div class="mb-6">
+                        <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+                            <!-- Kandidatendiagramm -->
+                            <div class="w-full md:w-1/2">
+                                <div class="text-center mb-4">
+                                    <p class="text-sm text-gray-400 mb-2">Verteilung der Kandidaten</p>
+                                    <div class="relative w-40 h-40 mx-auto md:w-32 md:h-32">
+                                        <svg class="w-full h-full" viewBox="0 0 36 36">
+                                            {% set validated_percent = stats.candidates.total > 0 ? (stats.candidates.validated / stats.candidates.total * 100) : 0 %}
+                                            {% set pending_percent = stats.candidates.total > 0 ? (stats.candidates.pending / stats.candidates.total * 100) : 0 %}
+                                            {% set rejected_percent = stats.candidates.total > 0 ? (stats.candidates.rejected / stats.candidates.total * 100) : 0 %}
+                                            
+                                            <!-- Bestätigt -->
+                                            <path d="M18 2.0845
+                                            a 15.9155 15.9155 0 0 1 0 31.831
+                                            a 15.9155 15.9155 0 0 1 0 -31.831"
+                                            fill="none"
+                                            stroke="#10b981"
+                                            stroke-width="3"
+                                            stroke-dasharray="{{ validated_percent }}, 100"/>
+                                            
+                                            <!-- Ausstehend -->
+                                            <path d="M18 2.0845
+                                            a 15.9155 15.9155 0 0 1 0 31.831
+                                            a 15.9155 15.9155 0 0 1 0 -31.831"
+                                            fill="none"
+                                            stroke="#f59e0b"
+                                            stroke-width="3"
+                                            stroke-dasharray="{{ pending_percent }}, 100"
+                                            stroke-dashoffset="{{ -validated_percent }}"/>
+                                            
+                                            <!-- Abgelehnt -->
+                                            <path d="M18 2.0845
+                                            a 15.9155 15.9155 0 0 1 0 31.831
+                                            a 15.9155 15.9155 0 0 1 0 -31.831"
+                                            fill="none"
+                                            stroke="#ef4444"
+                                            stroke-width="3"
+                                            stroke-dasharray="{{ rejected_percent }}, 100"
+                                            stroke-dashoffset="{{ -(validated_percent + pending_percent) }}"/>
+                                        </svg>
+                                        <span class="absolute inset-0 flex items-center justify-center text-lg font-bold text-white">
+                                            {{ stats.candidates.total }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <!-- Legende für Kandidaten -->
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <div class="w-3 h-3 rounded-full bg-green-500 mr-3"></div>
+                                            <span class="text-sm text-gray-300">Bestätigt</span>
+                                        </div>
+                                        <span class="text-sm font-semibold text-white">{{ stats.candidates.validated }}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <div class="w-3 h-3 rounded-full bg-yellow-500 mr-3"></div>
+                                            <span class="text-sm text-gray-300">Ausstehend</span>
+                                        </div>
+                                        <span class="text-sm font-semibold text-white">{{ stats.candidates.pending }}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <div class="w-3 h-3 rounded-full bg-red-500 mr-3"></div>
+                                            <span class="text-sm text-gray-300">Abgelehnt</span>
+                                        </div>
+                                        <span class="text-sm font-semibold text-white">{{ stats.candidates.rejected }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Unternehmensdiagramm -->
+                            <div class="w-full md:w-1/2">
+                                <div class="text-center mb-4">
+                                    <p class="text-sm text-gray-400 mb-2">Verteilung der Unternehmen</p>
+                                    <div class="relative w-40 h-40 mx-auto md:w-32 md:h-32">
+                                        <svg class="w-full h-full" viewBox="0 0 36 36">
+                                            {% set validated_percent_companies = stats.companies.total > 0 ? (stats.companies.validated / stats.companies.total * 100) : 0 %}
+                                            {% set pending_percent_companies = stats.companies.total > 0 ? (stats.companies.pending / stats.companies.total * 100) : 0 %}
+                                            {% set rejected_percent_companies = stats.companies.total > 0 ? (stats.companies.rejected / stats.companies.total * 100) : 0 %}
+                                            
+                                            <!-- Bestätigt -->
+                                            <path d="M18 2.0845
+                                                a 15.9155 15.9155 0 0 1 0 31.831
+                                                a 15.9155 15.9155 0 0 1 0 -31.831"
+                                                fill="none"
+                                                stroke="#3b82f6"
+                                                stroke-width="3"
+                                                stroke-dasharray="{{ validated_percent_companies }}, 100"/>
+                                            
+                                            <!-- Ausstehend -->
+                                            <path d="M18 2.0845
+                                                a 15.9155 15.9155 0 0 1 0 31.831
+                                                a 15.9155 15.9155 0 0 1 0 -31.831"
+                                                fill="none"
+                                                stroke="#f59e0b"
+                                                stroke-width="3"
+                                                stroke-dasharray="{{ pending_percent_companies }}, 100"
+                                                stroke-dashoffset="{{ -validated_percent_companies }}"/>
+                                            
+                                            <!-- Abgelehnt -->
+                                            <path d="M18 2.0845
+                                                a 15.9155 15.9155 0 0 1 0 31.831
+                                                a 15.9155 15.9155 0 0 1 0 -31.831"
+                                                fill="none"
+                                                stroke="#ef4444"
+                                                stroke-width="3"
+                                                stroke-dasharray="{{ rejected_percent_companies }}, 100"
+                                                stroke-dashoffset="{{ -(validated_percent_companies + pending_percent_companies) }}"/>
+                                        </svg>
+                                        <span class="absolute inset-0 flex items-center justify-center text-lg font-bold text-white">
+                                            {{ stats.companies.total }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <!-- Legende für Unternehmen -->
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <div class="w-3 h-3 rounded-full bg-blue-500 mr-3"></div>
+                                            <span class="text-sm text-gray-300">Bestätigt</span>
+                                        </div>
+                                        <span class="text-sm font-semibold text-white">{{ stats.companies.validated }}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <div class="w-3 h-3 rounded-full bg-yellow-500 mr-3"></div>
+                                            <span class="text-sm text-gray-300">Ausstehend</span>
+                                        </div>
+                                        <span class="text-sm font-semibold text-white">{{ stats.companies.pending }}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <div class="w-3 h-3 rounded-full bg-red-500 mr-3"></div>
+                                            <span class="text-sm text-gray-300">Abgelehnt</span>
+                                        </div>
+                                        <span class="text-sm font-semibold text-white">{{ stats.companies.rejected }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Fortschrittsbalken -->
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-400">Kandidatenbestätigung</span>
+                                <span class="font-semibold text-green-400">
+                                    {% if stats.candidates.total > 0 %}
+                                        {{ ((stats.candidates.validated / stats.candidates.total) * 100)|round }}%
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-green-500 to-emerald-600 rounded-full"
+                                     style="width: {% if stats.candidates.total > 0 %}{{ (stats.candidates.validated / stats.candidates.total * 100) }}%{% else %}0%{% endif %}">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-400">Unternehmensbestätigung</span>
+                                <span class="font-semibold text-blue-400">
+                                    {% if stats.companies.total > 0 %}
+                                        {{ ((stats.companies.validated / stats.companies.total) * 100)|round }}%
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-blue-500 to-cyan-600 rounded-full"
+                                     style="width: {% if stats.companies.total > 0 %}{{ (stats.companies.validated / stats.companies.total * 100) }}%{% else %}0%{% endif %}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Schnellzugriff -->
+                <div class="glass-dark rounded-2xl p-6 border border-gray-700">
+                    <h2 class="text-xl font-bold text-white mb-4">
+                        <i class="fas fa-rocket mr-2 text-purple-400"></i>
+                        Schnellzugriff
+                    </h2>
+                    <div class="space-y-3">
+                        <a href="{{ path('admin_candidate_index') }}" 
+                           class="flex items-center p-3 rounded-lg bg-gray-800/50 hover:bg-gray-800 transition-colors group">
+                            <div class="p-2 rounded-lg bg-blue-900/50 group-hover:bg-blue-800 mr-3">
+                                <i class="fas fa-users text-blue-400"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <p class="font-medium text-white">Kandidaten</p>
+                                <p class="text-sm text-gray-400">{{ stats.candidates.total }} registriert</p>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </a>
+                        
+                        <a href="{{ path('admin_companies_index') }}" 
+                           class="flex items-center p-3 rounded-lg bg-gray-800/50 hover:bg-gray-800 transition-colors group">
+                            <div class="p-2 rounded-lg bg-green-900/50 group-hover:bg-green-800 mr-3">
+                                <i class="fas fa-building text-green-400"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <p class="font-medium text-white">Unternehmen</p>
+                                <p class="text-sm text-gray-400">{{ stats.companies.total }} registriert</p>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </a>
+                        
+                        <a href="{{ path('admin_offres_index') }}" 
+                           class="flex items-center p-3 rounded-lg bg-gray-800/50 hover:bg-gray-800 transition-colors group">
+                            <div class="p-2 rounded-lg bg-purple-900/50 group-hover:bg-purple-800 mr-3">
+                                <i class="fas fa-briefcase text-purple-400"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <p class="font-medium text-white">Stellen</p>
+                                <p class="text-sm text-gray-400">Stellen verwalten</p>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </a>
+                        
+                        <a href="{{ path('admin_interest') }}" 
+                           class="flex items-center p-3 rounded-lg bg-gray-800/50 hover:bg-gray-800 transition-colors group">
+                            <div class="p-2 rounded-lg bg-yellow-900/50 group-hover:bg-yellow-800 mr-3">
+                                <i class="fas fa-envelope text-yellow-400"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <p class="font-medium text-white">Interessen</p>
+                                <p class="text-sm text-gray-400">{{ stats.interests.total }} Anfragen</p>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Systemleistung -->
+        <div class="glass-dark rounded-2xl p-6 border border-gray-700">
+            <h2 class="text-xl font-bold text-white mb-6">Systemleistung</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-white mb-2">{{ ((stats.candidates.total + stats.companies.total) / 100 * 100)|round }}%</div>
+                    <p class="text-sm text-gray-400">Auslastungsrate</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-white mb-2">
+                        {% set total_validated = stats.candidates.validated + stats.companies.validated %}
+                        {% set total_all = stats.candidates.total + stats.companies.total %}
+                        {{ total_all > 0 ? ((total_validated / total_all) * 100)|round : 0 }}%
+                    </div>
+                    <p class="text-sm text-gray-400">Bestätigungsrate</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-white mb-2">99.9%</div>
+                    <p class="text-sm text-gray-400">Verfügbarkeit</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    
+    {% block page_scripts %}
+    <script>
+        // Code spécifique au dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            function updateTime() {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('de-DE', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                const currentTimeElement = document.getElementById('current-time');
+                if (currentTimeElement) {
+                    currentTimeElement.textContent = timeString;
+                }
+            }
+            
+            updateTime();
+            setInterval(updateTime, 60000);
+            
+            const statCards = document.querySelectorAll('.stat-card-dark');
+            statCards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    card.style.transform = 'translateY(-4px)';
+                });
+                
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+    {% endblock %}
+{% endblock %}
+

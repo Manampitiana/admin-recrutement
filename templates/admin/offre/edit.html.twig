@@ -1,0 +1,491 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Stellenangebot bearbeiten – VIETALL{% endblock %}
+{% block styles %}
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@3.7.3/dist/full.css" rel="stylesheet" type="text/css" />
+    
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --info: #0ea5e9;
+            --border: #334155;
+        }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Glass effect pour les cards */
+        .glass-dark {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Gradient border top */
+        .gradient-border-top {
+            height: 4px;
+            background: linear-gradient(90deg, 
+                var(--accent-primary), 
+                var(--accent-secondary),
+                var(--success)
+            );
+        }
+
+        /* Form inputs styling */
+        .form-input,
+        .form-select,
+        .form-textarea {
+            background-color: #1f2937;
+            border: 1px solid #374151;
+            color: #f9fafb;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #6b7280;
+        }
+
+        /* Label styling */
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #d1d5db;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-label.required::after {
+            content: " *";
+            color: #ef4444;
+        }
+
+        /* Form errors */
+        .form-error {
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Boutons personnalisés */
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Card avec shadow */
+        .card-elevated {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Section divider */
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                var(--border), 
+                transparent
+            );
+            margin: 2rem 0;
+        }
+    </style>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --info: #0ea5e9;
+            --border: #334155;
+        }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+        
+        /* Modal custom styles */
+        .candidate-modal-container {
+            height: 90vh;
+            max-height: 90vh;
+            width: 100%;
+            max-width: 42rem; /* ~672px pour max-w-2xl */
+            display: flex;
+            flex-direction: column;
+            background-color: #1f2937; /* bg-gray-800 */
+            border: 1px solid #374151; /* border-gray-700 */
+            border-radius: 0.75rem; /* rounded-xl */
+            padding: 1.5rem; /* p-6 */
+        }
+
+        .candidate-modal-header {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem; /* mb-6 */
+        }
+
+        .candidate-modal-content {
+            flex: 1 1 0%;
+            min-height: 0;
+            overflow-y: auto;
+            margin-bottom: 1.5rem; /* mb-6 */
+            padding-right: 0.5rem; /* pr-2 pour espace scrollbar */
+        }
+
+        .candidate-modal-footer {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem; /* gap-3 */
+            padding-top: 1.5rem; /* pt-6 */
+            border-top: 1px solid #374151; /* border-t border-gray-700 */
+        }
+
+        /* Scrollbar custom pour le content */
+        .candidate-modal-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .candidate-modal-content::-webkit-scrollbar-track {
+            background: #1f2937;
+            border-radius: 3px;
+        }
+
+        .candidate-modal-content::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 3px;
+        }
+
+        .candidate-modal-content::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+
+        /* Pour Firefox */
+        .candidate-modal-content {
+            scrollbar-width: thin;
+            scrollbar-color: #4b5563 #1f2937;
+        }
+        /* Header dark */
+        .header-dark {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Navigation active */
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white !important;
+            border: none;
+        }
+        
+        /* Cards statistiques */
+        .stat-card-dark {
+            background: linear-gradient(145deg, #1e293b, #172033);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card-dark:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-primary);
+        }
+        
+        .stat-card-dark::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        }
+        
+        /* Table */
+        .table-dark {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .table-dark thead {
+            background: rgba(30, 41, 59, 0.8);
+        }
+        
+        .table-dark th {
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+        
+        .table-dark tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.2s ease;
+        }
+        
+        .table-dark tbody tr:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        /* Badges */
+        .badge-dark {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .badge-dark.success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .badge-dark.warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        .badge-dark.ghost {
+            background: rgba(148, 163, 184, 0.2);
+            color: var(--text-secondary);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+        }
+        
+        .badge-dark.outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+        
+        /* Boutons */
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateX(-10px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateX(0); 
+            }
+        }
+        
+        .table-row {
+            animation: slideIn 0.3s ease-out both;
+        }
+        
+        /* Glass effect */
+        .glass-dark {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Avatar placeholder */
+        .avatar-placeholder {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.125rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-primary);
+            border-radius: 4px;
+        }
+        
+        /* Gradient border top */
+        .gradient-border-top {
+            height: 4px;
+            background: linear-gradient(90deg, 
+                var(--accent-primary), 
+                var(--accent-secondary),
+                var(--success)
+            );
+        }
+    </style>
+{% endblock %}
+{% block body %}
+<main class="min-h-screen bg-gradient-to-br from-gray-900 to-slate-900 py-8">
+    <div class="container mx-auto px-4 max-w-5xl">
+        
+        <!-- Header Breadcrumb -->
+        <div class="mb-8 animate-fade-in-up">
+            <div class="flex items-center gap-2 text-sm text-gray-400 mb-4">
+                <a href="{{ path('admin_dashboard') }}"><i class="fas fa-home"></i></a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <a href="{{ path('admin_offres_index') }}">Stellenangebote</a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <span class="text-white">Bearbeiten</span>
+            </div>
+
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <h1 class="text-3xl font-bold text-white mb-2">Stellenangebot bearbeiten</h1>
+                <a href="{{ path('admin_offres_index') }}" class="btn glass-dark text-white flex items-center gap-2">
+                    <i class="fas fa-arrow-left"></i> Zurück
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-gray-800 rounded-2xl shadow-xl border border-gray-700 card-elevated animate-fade-in-up">
+            <div class="gradient-border-top"></div>
+            <div class="p-6 md:p-8">
+                {# {{ form_start(form, {'attr': {'class': 'space-y-20'}}) }}
+
+                <!-- Formularfelder importiert von new.html.twig -->
+                {{ form_widget(form) }} #}
+                {{ form_start(form) }}
+                <div class="space-y-8">
+                    {% for field in form %}
+                        {{ form_row(field) }}
+                    {% endfor %}
+                </div>
+
+                <!-- Aktionsbuttons -->
+                <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-6 border-t border-gray-700">
+                    <a href="{{ path('admin_offres_index') }}" class="btn bg-gray-700 text-white flex items-center gap-2 px-6 py-3 rounded-lg">
+                        <i class="fas fa-times"></i> Abbrechen
+                    </a>
+                    <button type="submit" name="status" value="brouillon" class="btn bg-gray-600 text-white px-6 py-3 rounded-lg flex items-center gap-2">
+                        <i class="fas fa-save"></i> Als Entwurf speichern
+                    </button>
+                    <button type="submit" name="status" value="publiée" class="btn-gradient px-6 py-3 rounded-lg flex items-center gap-2">
+                        <i class="fas fa-check-circle"></i> Aktualisieren
+                    </button>
+                </div>
+
+                {{ form_end(form, {'render_rest': false}) }}
+            </div>
+        </div>
+    </div>
+</main>
+
+{% endblock %}

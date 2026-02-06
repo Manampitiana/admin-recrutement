@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}VIETALL{% endblock %}</title>
+
+    {% block styles %}{% endblock %}
+    
+    <style>
+        /* Style pour le menu mobile */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 80%;
+            max-width: 320px;
+            height: 100vh;
+            background: linear-gradient(145deg, #1e293b, #172033);
+            z-index: 1000;
+            transition: left 0.3s ease;
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.5);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+        
+        .mobile-menu.active {
+            left: 0;
+        }
+        
+        .mobile-menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        
+        .mobile-menu-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .mobile-menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #334155;
+        }
+        
+        .mobile-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .mobile-nav a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            color: #94a3b8;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-nav a:hover,
+        .mobile-nav a.active {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+        
+        .mobile-nav a i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        .hamburger-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .hamburger-btn {
+                display: block;
+            }
+            
+            nav.md\\:flex {
+                display: none !important;
+            }
+            
+            .container {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            
+            .header-dark .flex {
+                flex-wrap: nowrap;
+            }
+        }
+        
+        /* Responsive pour les tablettes */
+        @media (max-width: 1024px) {
+            .container {
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+            }
+        }
+        
+        /* Amélioration pour les petits écrans */
+        @media (max-width: 640px) {
+            .dropdown.dropdown-end {
+                margin-right: 0.5rem;
+            }
+            
+            .text-2xl.font-bold.logo-gradient {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-base-200">
+    <header class="sticky top-0 z-50 header-dark shadow-lg">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- Bouton hamburger pour mobile -->
+                    {# <button class="hamburger-btn" id="hamburger-btn">
+                        <i class="fas fa-bars"></i>
+                    </button> #}
+                    <button
+                        class="hamburger-btn"
+                        id="hamburger-btn"
+                        type="button"
+                        data-turbo="false"
+                    >
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    
+                    <div class="text-2xl font-bold logo-gradient">VIETALL</div>
+                    
+                    <!-- Navigation desktop -->
+                    <nav class="hidden md:flex gap-2">
+                        <a href='{{ path("admin_dashboard") }}' 
+                        class="btn btn-ghost btn-sm text-white hover:bg-gray-800 {% if app.request.get('_route') == 'admin_dashboard' %}active{% endif %}">
+                        <i class="fas fa-chart-line mr-2"></i>Dashboard
+                        </a>
+                        <a href='{{ path("admin_candidate_index") }}' 
+                        class="btn btn-ghost btn-sm text-white hover:bg-gray-800 {% if 'admin_candidate' in app.request.get('_route') %}active{% endif %}">
+                        <i class="fas fa-users mr-2"></i>Kandidaten
+                        </a>
+                        <a href='{{ path("admin_companies_index") }}' 
+                        class="btn btn-ghost btn-sm text-white hover:bg-gray-800 {% if 'admin_companies' in app.request.get('_route') %}active{% endif %}">
+                        <i class="fas fa-building mr-2"></i>Unternehmen
+                        </a>
+                        <a href='{{ path("admin_offres_index") }}' 
+                        class="btn btn-ghost btn-sm text-white hover:bg-gray-800 {% if app.request.get('_route') == 'admin_offre' %}active{% endif %}">
+                        <i class="fas fa-briefcase mr-2"></i>Stellen
+                        </a>
+                        <a href='{{ path("admin_interest") }}' 
+                        class="btn btn-ghost btn-sm text-white hover:bg-gray-800 {% if app.request.get('_route') == 'admin_interest' %}active{% endif %}">
+                        <i class="fas fa-envelope mr-2"></i>Interessen
+                        </a>
+                        <a href="{{ path('admin_legal_index') }}" 
+                        class="btn btn-ghost btn-sm text-white hover:bg-gray-800 {% if app.request.get('_route') == 'admin_legal_index' %}active{% endif %}">
+                        <i class="fas fa-gavel mr-2"></i>Legal
+                        </a>
+                    </nav>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <!-- Benutzer-Dropdown -->
+                    <div class="dropdown dropdown-end">
+                        <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
+                            <div class="w-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 p-1">
+                                <div class="bg-gray-900 rounded-full w-full h-full flex items-center justify-center">
+                                    {% if app.user %}
+                                        {# Falls ein Bild (Avatar) vorhanden ist #}
+                                        <img src="{{ asset('/uploads/profiles/' ~ app.user.profileImage) }}" alt="Avatar" class="rounded-full">
+                                    {% else %}
+                                        <span class="text-lg font-bold text-white">A</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <ul tabindex="0" class="menu menu-sm dropdown-content bg-gray-800 rounded-box z-[1] mt-3 p-2 shadow w-52">
+                            <li class="menu-title text-gray-400">
+                                Hallo, {{ app.user ? app.user.firstName : 'invité' }}
+                            </li>
+                            <li><a href="{{path('admin_profile')}}" class="text-white hover:bg-gray-700"><i class="fas fa-user mr-2"></i>Profil</a></li>
+                            {# <li><a href="#" class="text-white hover:bg-gray-700"><i class="fas fa-cog mr-2"></i>Einstellungen</a></li> #}
+                            <li class="divider my-1"></li>
+                            <li><a href="{{ path('admin_logout') }}" class="text-red-400 hover:bg-gray-700"><i class="fas fa-sign-out-alt mr-2"></i>Abmelden</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Menu mobile -->
+    <div class="mobile-menu-overlay" id="mobile-overlay"></div>
+    <div class="mobile-menu" id="mobile-menu">
+        <div class="mobile-menu-header">
+           <div class="text-2xl font-bold logo-gradient">VIETALL</div>
+            {# <button class="close-menu-btn text-2xl text-gray-400 hover:text-white" id="close-menu-btn">
+                <i class="fas fa-times"></i>
+            </button> #}
+            <button
+                class="close-menu-btn text-2xl text-gray-400 hover:text-white"
+                id="close-menu-btn"
+                type="button"
+                data-turbo="false"
+            >
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="mobile-nav">
+            <a href='{{ path("admin_dashboard") }}' 
+               class="{% if app.request.get('_route') == 'admin_dashboard' %}active{% endif %}" data-turbo="false">
+                <i class="fas fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href='{{ path("admin_candidate_index") }}' 
+               class="{% if 'admin_candidate' in app.request.get('_route') %}active{% endif %}" data-turbo="false">
+                <i class="fas fa-users"></i>
+                <span>Kandidaten</span>
+            </a>
+            <a href='{{ path("admin_companies_index") }}' 
+               class="{% if 'admin_companies' in app.request.get('_route') %}active{% endif %}" data-turbo="false">
+                <i class="fas fa-building"></i>
+                <span>Unternehmen</span>
+            </a>
+            <a href='{{ path("admin_offres_index") }}' 
+               class="{% if app.request.get('_route') == 'admin_offres_index' %}active{% endif %}" data-turbo="false">
+                <i class="fas fa-briefcase"></i>
+                <span>Stellen</span>
+            </a>
+            <a href='{{ path("admin_interest") }}' 
+               class="{% if app.request.get('_route') == 'admin_interest' %}active{% endif %}" data-turbo="false">
+                <i class="fas fa-envelope"></i>
+                <span>Interessen</span>
+            </a>
+            <a href="{{ path('admin_legal_index') }}" 
+               class="{% if app.request.get('_route') == 'admin_legal_index' %}active{% endif %}" data-turbo="false">
+                <i class="fas fa-gavel"></i>
+                <span>Legal</span>
+            </a>
+        </div>
+        
+        <div class="mt-8 pt-6 border-t border-gray-700">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 p-1">
+                    <div class="bg-gray-900 rounded-full w-full h-full flex items-center justify-center">
+                        {% if app.user %}
+                            <img src="{{ asset('/uploads/profiles/' ~ app.user.profileImage) }}" alt="Avatar" class="rounded-full w-full h-full object-cover">
+                        {% else %}
+                            <span class="text-lg font-bold text-white">A</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div>
+                    <p class="text-white font-semibold">Hallo, {{ app.user ? app.user.firstName : 'invité' }}</p>
+                    <p class="text-sm text-gray-400">Administrator</p>
+                </div>
+            </div>
+            
+            <div class="space-y-2">
+                <a href="{{path('admin_profile')}}" class="flex items-center gap-3 p-3 text-gray-300 hover:text-white hover:bg-gray-800 rounded-lg">
+                    <i class="fas fa-user"></i>
+                    <span>Profil</span>
+                </a>
+                {# <a href="#" class="flex items-center gap-3 p-3 text-gray-300 hover:text-white hover:bg-gray-800 rounded-lg">
+                    <i class="fas fa-cog"></i>
+                    <span>Einstellungen</span>
+                </a> #}
+                <a href="{{ path('admin_logout') }}" class="flex items-center gap-3 p-3 text-red-400 hover:text-red-300 hover:bg-gray-800 rounded-lg">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Abmelden</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    {% block body %}{% endblock %}
+    
+    {% block javascripts %}
+        {# {% block importmap %}{{ importmap('app') }}{% endblock %} #}
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="{{ asset('assets/js/mobile-menu.js') }}"></script>
+         <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const hamburgerBtn = document.getElementById('hamburger-btn');
+                const closeMenuBtn = document.getElementById('close-menu-btn');
+                const mobileMenu = document.getElementById('mobile-menu');
+                const mobileOverlay = document.getElementById('mobile-overlay');
+                
+                // Ouvrir le menu mobile
+                hamburgerBtn.addEventListener('click', function() {
+                    mobileMenu.classList.add('active');
+                    mobileOverlay.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                });
+                
+                // Fermer le menu mobile
+                function closeMobileMenu() {
+                    mobileMenu.classList.remove('active');
+                    mobileOverlay.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+                
+                closeMenuBtn.addEventListener('click', closeMobileMenu);
+                mobileOverlay.addEventListener('click', closeMobileMenu);
+                
+                // Fermer le menu en appuyant sur Echap
+                document.addEventListener('keydown', function(event) {
+                    if (event.key === 'Escape' && mobileMenu.classList.contains('active')) {
+                        closeMobileMenu();
+                    }
+                });
+                
+                // Fermer le menu en cliquant sur un lien
+                const mobileLinks = mobileMenu.querySelectorAll('a');
+                mobileLinks.forEach(link => {
+                    link.addEventListener('click', function() {
+                        closeMobileMenu();
+                    });
+                });
+                
+                // Gestion du responsive pour les tableaux et autres éléments
+                function handleResponsive() {
+                    // Ajouter des classes responsive supplémentaires si nécessaire
+                    const container = document.querySelector('.container');
+                    if (window.innerWidth < 640) {
+                        if (container) container.classList.add('px-3');
+                    } else {
+                        if (container) container.classList.remove('px-3');
+                    }
+                }
+                
+                // Initialiser et écouter les changements de taille
+                handleResponsive();
+                window.addEventListener('resize', handleResponsive);
+            });
+         </script>
+    {% endblock %}
+</body>
+</html>

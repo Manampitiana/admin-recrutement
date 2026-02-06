@@ -1,0 +1,267 @@
+{# templates/admin/profile/edit.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier mon Profil - Administration{% endblock %}
+
+{% block styles %}
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@3.7.3/dist/full.css" rel="stylesheet" type="text/css" />
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+        }
+        /* Header dark */
+        .header-dark {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Navigation active */
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white !important;
+            border: none;
+        }
+        .form-card {
+            background: linear-gradient(145deg, #1e293b, #172033);
+            border: 1px solid #334155;
+            border-radius: 20px;
+            padding: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            color: #f8fafc;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid #334155;
+            border-radius: 0.5rem;
+            color: #f8fafc;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+       .file-input-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            background: rgba(59, 130, 246, 0.1);
+            border: 2px dashed #3b82f6;
+            border-radius: 0.5rem;
+            color: #3b82f6;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .file-input-label:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #60a5fa;
+        }
+        
+        .file-input-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            background: rgba(59, 130, 246, 0.1);
+            border: 2px dashed #3b82f6;
+            border-radius: 0.5rem;
+            color: #3b82f6;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .file-input-label:hover {
+            background: rgba(59, 130, 246, 0.2);
+        }
+        
+        .preview-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #3b82f6;
+            margin-bottom: 1rem;
+        }
+        
+        .error-message {
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="min-h-screen bg-gradient-to-br from-gray-900 to-slate-900 py-8">
+        <div class="container mx-auto px-4 max-w-4xl">
+            
+            <!-- Brotkrümelpfad -->
+            <div class="mb-8">
+                <div class="flex items-center gap-2 text-sm text-gray-400">
+                    <a href="{{ path('admin_dashboard') }}" class="hover:text-white transition-colors">
+                        <i class="fas fa-home"></i>
+                    </a>
+                    <i class="fas fa-chevron-right text-xs"></i>
+                    <a href="{{ path('admin_profile') }}" class="hover:text-white transition-colors">
+                        Mein Profil
+                    </a>
+                    <i class="fas fa-chevron-right text-xs"></i>
+                    <span class="text-white">Bearbeiten</span>
+                </div>
+            </div>
+            
+            <!-- Kopfzeile -->
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-white mb-2">Mein Profil bearbeiten</h1>
+                <p class="text-gray-400">Aktualisieren Sie Ihre persönlichen Informationen</p>
+            </div>
+            
+            <!-- Formular-Karte -->
+            <div class="form-card">
+                {{ form_start(form, {'attr': {'id': 'profile-form'}}) }}
+                
+                <!-- Profilfoto -->
+            <div class="form-group text-center mb-8">
+        <div class="flex flex-col items-center">
+            <div id="image-preview" class="mb-4">
+                {% if admin.profileImage %}
+                    <img src="{{ asset('uploads/profiles/' ~ admin.profileImage) }}" 
+                        alt="{{ admin.fullName }}" 
+                        class="preview-image"
+                        id="preview-img">
+                {% else %}
+                    <div class="preview-image flex items-center justify-center bg-gradient-to-br from-blue-600 to-purple-600 text-white text-3xl font-bold" id="preview-img">
+                        {{ admin.initials }}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="w-full max-w-md">
+                <!-- Standard-Label ausblenden -->
+                <div style="display: none;">
+                    {{ form_label(form.profileImage) }}
+                </div>
+                
+                <!-- Das eigentliche Datei-Input -->
+                {{ form_widget(form.profileImage, {
+                    'attr': {
+                        'class': 'hidden',
+                        'onchange': 'previewImage(event)'
+                    }
+                }) }}
+                
+                <!-- Benutzerdefiniertes Label -->
+                <label for="{{ form.profileImage.vars.id }}" class="file-input-label cursor-pointer block">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Foto auswählen</span>
+                </label>
+                
+                {{ form_errors(form.profileImage) }}
+            </div>
+            
+            <p class="text-gray-400 text-sm mt-2">
+                Akzeptierte Formate: JPG, PNG, GIF, WebP (max. 2MB)
+            </p>
+        </div>
+    </div>
+            
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Vorname -->
+        <div class="form-group">
+            {{ form_label(form.firstName, null, {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(form.firstName) }}
+            {{ form_errors(form.firstName) }}
+        </div>
+        
+        <!-- Nachname -->
+        <div class="form-group">
+            {{ form_label(form.lastName, null, {'label_attr': {'class': 'form-label'}}) }}
+            {{ form_widget(form.lastName) }}
+            {{ form_errors(form.lastName) }}
+        </div>
+    </div>
+    
+    <!-- E-Mail -->
+    <div class="form-group">
+        {{ form_label(form.email, null, {'label_attr': {'class': 'form-label'}}) }}
+        {{ form_widget(form.email) }}
+        {{ form_errors(form.email) }}
+    </div>
+    
+    <!-- Telefon -->
+    {# <div class="form-group">
+        {{ form_label(form.phone, null, {'label_attr': {'class': 'form-label'}}) }}
+        {{ form_widget(form.phone) }}
+        {{ form_errors(form.phone) }}
+    </div> #}
+    
+    <!-- Buttons -->
+    <div class="flex gap-4 mt-8 truncate flex-wrap">
+        <button type="submit" class="btn flex-1 bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:from-blue-700 hover:to-purple-700">
+            <i class="fas fa-save mr-2"></i> Änderungen speichern
+        </button>
+        
+        <a href="{{ path('admin_profile') }}" class="btn flex-1 bg-gray-700 text-white hover:bg-gray-600">
+            <i class="fas fa-times mr-2"></i> Abbrechen
+        </a>
+    </div>
+    
+    {{ form_end(form) }}
+    </div>
+    </div>
+</div>
+
+<script>
+    function previewImage(event) {
+        const file = event.target.files[0];
+        const preview = document.getElementById('image-preview');
+        
+        if (file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                // Das gesamte Vorschau-Div ersetzen
+                preview.innerHTML = `<img src="${e.target.result}" alt="Vorschau" class="preview-image" id="preview-img">`;
+            }
+            
+            reader.readAsDataURL(file);
+        }
+    }
+</script>
+{% endblock %}

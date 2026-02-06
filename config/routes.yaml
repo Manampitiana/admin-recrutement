@@ -1,0 +1,40 @@
+# config/routes.yaml
+controllers:
+    resource:
+        path: ../src/Controller/
+        namespace: App\Controller
+    type: attribute
+
+# Admin routes (groupées)
+admin:
+    resource: ../src/Controller/Admin/
+    type: attribute
+    # Toutes les routes Admin commencent par /admin
+
+# Routes publiques spécifiques
+app_home:
+    path: /
+    controller: App\Controller\GatePageController::index
+    methods: [GET]
+
+# Redirections pour les anciennes routes
+redirect_old_routes:
+    path: /company
+    controller: App\Controller\RedirectController::redirectToAdminCompanies
+    methods: [GET]
+
+redirect_candidat:
+    path: /candidat
+    controller: App\Controller\RedirectController::redirectToCandidatInscription
+    methods: [GET]
+    
+admin_companies_add:
+    path: /admin/companies/add
+    controller: App\Controller\Admin\CompaniesController::add
+    methods: POST    
+
+# Routes API si besoin
+# api:
+#     resource: ../src/Controller/Api/
+#     type: attribute
+#     prefix: /api

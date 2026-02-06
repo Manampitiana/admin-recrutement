@@ -1,0 +1,390 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Import des Entreprises - VIETALL{% endblock %}
+
+{% block styles %}
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@3.7.3/dist/full.css" rel="stylesheet" type="text/css" />
+    
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --info: #0ea5e9;
+            --border: #334155;
+        }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+        
+        .glass-dark {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--accent-primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+        
+        .upload-area.dragover {
+            border-color: var(--accent-primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <!-- Flash Messages -->
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+        <div class="fixed top-4 right-4" style="z-index: 9999 !important;">
+            <div class="w-fit alert alert-{{ type == 'success' ? 'success' : type == 'error' ? 'error' : 'info' }} shadow-lg">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-{{ type == 'success' ? 'check-circle' : type == 'error' ? 'exclamation-circle' : 'info-circle' }}"></i>
+                    <span>{{ message }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% endfor %}
+    
+    <main class="min-h-screen bg-gradient-to-br from-gray-900 to-slate-900">
+        <div class="container mx-auto px-4 py-8">
+            <!-- Header avec titre -->
+            <div class="mb-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6">
+                    <div>
+                        <h1 class="text-3xl font-bold text-white mb-2">Import des Entreprises</h1>
+                        <p class="text-gray-400">Importez des entreprises depuis un fichier CSV</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <a href="{{ path('admin_companies_index') }}" class="btn glass-dark text-white border border-gray-700 hover:bg-gray-800 flex items-center gap-2">
+                            <i class="fas fa-arrow-left mr-2"></i> Retour
+                        </a>
+                        <a href="{{ path('admin_companies_download_template') }}" class="btn glass-dark text-white border border-gray-700 hover:bg-gray-800 flex items-center gap-2">
+                            <i class="fas fa-download mr-2"></i> Télécharger modèle
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Formulaire d'import -->
+                <div class="glass-dark rounded-2xl p-8 border border-gray-700">
+                    <h2 class="text-xl font-bold text-white mb-6">Importation CSV</h2>
+                    
+                    <form method="POST" action="{{ path('admin_companies_import') }}" enctype="multipart/form-data" id="import-form">
+                        <input type="hidden" name="_token" value="{{ csrf_token('import_companies') }}">
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium mb-2 text-gray-300">
+                                Fichier CSV *
+                            </label>
+                            <div id="upload-area" class="upload-area">
+                                <i class="fas fa-cloud-upload-alt text-4xl text-gray-500 mb-4"></i>
+                                <p class="text-gray-300 mb-2">Glissez-déposez votre fichier CSV ici</p>
+                                <p class="text-gray-500 text-sm mb-4">ou</p>
+                                <label for="csv_file" class="btn bg-blue-600 text-white hover:bg-blue-700 cursor-pointer">
+                                    <i class="fas fa-folder-open mr-2"></i> Parcourir
+                                </label>
+                                <input type="file" 
+                                       id="csv_file" 
+                                       name="csv_file" 
+                                       accept=".csv,.txt" 
+                                       class="hidden" 
+                                       required>
+                                <p class="text-xs text-gray-500 mt-4">Formats acceptés : .csv, .txt (max 10MB)</p>
+                            </div>
+                            <div id="file-info" class="hidden mt-4 p-4 bg-gray-800 rounded-lg">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <i class="fas fa-file-csv text-green-400 text-xl"></i>
+                                        <div>
+                                            <p class="text-white font-medium" id="file-name"></p>
+                                            <p class="text-gray-400 text-sm" id="file-size"></p>
+                                        </div>
+                                    </div>
+                                    <button type="button" id="remove-file" class="btn btn-sm btn-ghost text-gray-400">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium mb-2 text-gray-300">
+                                Options d'import
+                            </label>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-3">
+                                    <input type="checkbox" id="skip_first_row" name="skip_first_row" class="checkbox checkbox-sm" checked>
+                                    <label for="skip_first_row" class="text-gray-300 text-sm cursor-pointer">
+                                        Ignorer la première ligne (en-têtes)
+                                    </label>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <input type="checkbox" id="send_emails" name="send_emails" class="checkbox checkbox-sm">
+                                    <label for="send_emails" class="text-gray-300 text-sm cursor-pointer">
+                                        Envoyer les emails de bienvenue
+                                    </label>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <input type="checkbox" id="auto_validate" name="auto_validate" class="checkbox checkbox-sm">
+                                    <label for="auto_validate" class="text-gray-300 text-sm cursor-pointer">
+                                        Valider automatiquement les entreprises
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-3">
+                            <button type="submit" id="import-btn" class="btn bg-blue-600 text-white hover:bg-blue-700 flex-1">
+                                <i class="fas fa-upload mr-2"></i> Importer
+                            </button>
+                            <a href="{{ path('admin_companies_index') }}" class="btn bg-gray-700 text-white hover:bg-gray-600">
+                                Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Instructions -->
+                <div class="glass-dark rounded-2xl p-8 border border-gray-700">
+                    <h2 class="text-xl font-bold text-white mb-6">Instructions</h2>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="font-bold text-white mb-3 flex items-center gap-2">
+                                <i class="fas fa-info-circle text-blue-400"></i>
+                                Format du fichier CSV
+                            </h3>
+                            <div class="bg-gray-900/50 p-4 rounded-lg overflow-x-auto">
+                                <table class="min-w-full text-sm">
+                                    <thead>
+                                        <tr class="border-b border-gray-700">
+                                            <th class="text-left text-gray-300 pb-2">Colonne</th>
+                                            <th class="text-left text-gray-300 pb-2">Description</th>
+                                            <th class="text-left text-gray-300 pb-2">Obligatoire</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="border-b border-gray-800">
+                                            <td class="py-2 text-white">name</td>
+                                            <td class="py-2 text-gray-300">Nom de l'entreprise</td>
+                                            <td class="py-2"><span class="badge bg-red-900/30 text-red-400 text-xs">OUI</span></td>
+                                        </tr>
+                                        <tr class="border-b border-gray-800">
+                                            <td class="py-2 text-white">sector</td>
+                                            <td class="py-2 text-gray-300">Secteur d'activité</td>
+                                            <td class="py-2"><span class="badge bg-yellow-900/30 text-yellow-400 text-xs">Optionnel</span></td>
+                                        </tr>
+                                        <tr class="border-b border-gray-800">
+                                            <td class="py-2 text-white">email</td>
+                                            <td class="py-2 text-gray-300">Email de contact</td>
+                                            <td class="py-2"><span class="badge bg-red-900/30 text-red-400 text-xs">OUI</span></td>
+                                        </tr>
+                                        <tr class="border-b border-gray-800">
+                                            <td class="py-2 text-white">contact_person</td>
+                                            <td class="py-2 text-gray-300">Personne de contact</td>
+                                            <td class="py-2"><span class="badge bg-yellow-900/30 text-yellow-400 text-xs">Optionnel</span></td>
+                                        </tr>
+                                        <tr class="border-b border-gray-800">
+                                            <td class="py-2 text-white">phone</td>
+                                            <td class="py-2 text-gray-300">Téléphone</td>
+                                            <td class="py-2"><span class="badge bg-yellow-900/30 text-yellow-400 text-xs">Optionnel</span></td>
+                                        </tr>
+                                        <tr class="border-b border-gray-800">
+                                            <td class="py-2 text-white">address</td>
+                                            <td class="py-2 text-gray-300">Adresse</td>
+                                            <td class="py-2"><span class="badge bg-yellow-900/30 text-yellow-400 text-xs">Optionnel</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2 text-white">website</td>
+                                            <td class="py-2 text-gray-300">Site web</td>
+                                            <td class="py-2"><span class="badge bg-yellow-900/30 text-yellow-400 text-xs">Optionnel</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3 class="font-bold text-white mb-3 flex items-center gap-2">
+                                <i class="fas fa-download text-green-400"></i>
+                                Télécharger un modèle
+                            </h3>
+                            <p class="text-gray-300 mb-4">
+                                Téléchargez notre modèle CSV pré-formaté pour garantir une importation réussie.
+                            </p>
+                            <a href="{{ path('admin_companies_download_template') }}" class="btn bg-green-600 text-white hover:bg-green-700 inline-flex items-center gap-2">
+                                <i class="fas fa-file-download"></i> Télécharger modèle
+                            </a>
+                        </div>
+                        
+                        <div>
+                            <h3 class="font-bold text-white mb-3 flex items-center gap-2">
+                                <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                                Notes importantes
+                            </h3>
+                            <ul class="space-y-2 text-gray-300">
+                                <li class="flex items-start gap-2">
+                                    <i class="fas fa-check text-xs text-green-400 mt-1"></i>
+                                    L'email doit être unique pour chaque entreprise
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fas fa-check text-xs text-green-400 mt-1"></i>
+                                    Les mots de passe seront générés automatiquement
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fas fa-check text-xs text-green-400 mt-1"></i>
+                                    Les entreprises seront créées avec le statut "pending"
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fas fa-check text-xs text-green-400 mt-1"></i>
+                                    Les doublons d'email seront ignorés
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Résultats d'import (sera affiché après soumission) -->
+            {% if import_results is defined %}
+            <div class="mt-8 glass-dark rounded-2xl p-8 border border-gray-700">
+                <h2 class="text-xl font-bold text-white mb-6">Résultats de l'import</h2>
+                <!-- Les résultats seront affichés ici -->
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('upload-area');
+            const fileInput = document.getElementById('csv_file');
+            const fileInfo = document.getElementById('file-info');
+            const fileName = document.getElementById('file-name');
+            const fileSize = document.getElementById('file-size');
+            const removeFileBtn = document.getElementById('remove-file');
+            const importForm = document.getElementById('import-form');
+            const importBtn = document.getElementById('import-btn');
+            
+            // Drag & drop
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                uploadArea.classList.add('dragover');
+            }
+            
+            function unhighlight() {
+                uploadArea.classList.remove('dragover');
+            }
+            
+            uploadArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                fileInput.files = files;
+                updateFileInfo(files[0]);
+            }
+            
+            // Sélection manuelle
+            fileInput.addEventListener('change', function(e) {
+                if (this.files.length > 0) {
+                    updateFileInfo(this.files[0]);
+                }
+            });
+            
+            // Mettre à jour l'affichage du fichier
+            function updateFileInfo(file) {
+                fileName.textContent = file.name;
+                fileSize.textContent = formatFileSize(file.size);
+                fileInfo.classList.remove('hidden');
+            }
+            
+            // Formater la taille du fichier
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+            
+            // Supprimer le fichier
+            removeFileBtn.addEventListener('click', function() {
+                fileInput.value = '';
+                fileInfo.classList.add('hidden');
+            });
+            
+            // Validation du formulaire
+            importForm.addEventListener('submit', function(e) {
+                if (!fileInput.files.length) {
+                    e.preventDefault();
+                    alert('Veuillez sélectionner un fichier CSV');
+                    return;
+                }
+                
+                // Vérifier l'extension
+                const fileName = fileInput.files[0].name.toLowerCase();
+                if (!fileName.endsWith('.csv') && !fileName.endsWith('.txt')) {
+                    e.preventDefault();
+                    alert('Veuillez sélectionner un fichier CSV (.csv ou .txt)');
+                    return;
+                }
+                
+                // Vérifier la taille (max 10MB)
+                if (fileInput.files[0].size > 10 * 1024 * 1024) {
+                    e.preventDefault();
+                    alert('Le fichier est trop volumineux (max 10MB)');
+                    return;
+                }
+                
+                // Afficher l'indicateur de chargement
+                importBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Import en cours...';
+                importBtn.disabled = true;
+            });
+        });
+    </script>
+{% endblock %}

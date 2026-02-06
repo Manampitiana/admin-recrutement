@@ -1,0 +1,373 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Branchenverwaltung{% endblock %}
+{% block styles %}
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@3.7.3/dist/full.css" rel="stylesheet" type="text/css" />
+    
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --info: #0ea5e9;
+            --border: #334155;
+        }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+        
+        /* Header dark */
+        .header-dark {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Navigation active */
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white !important;
+            border: none;
+        }
+        
+        /* Table */
+        .table-dark {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .table-dark thead {
+            background: rgba(30, 41, 59, 0.8);
+        }
+        
+        .table-dark th {
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 1rem 1.5rem;
+        }
+        
+        .table-dark td {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        .table-dark tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.2s ease;
+        }
+        
+        .table-dark tbody tr:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        /* Gradient border top */
+        .gradient-border-top {
+            height: 4px;
+            background: linear-gradient(90deg, 
+                var(--accent-primary), 
+                var(--accent-secondary),
+                var(--success)
+            );
+        }
+        
+        /* Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        /* Glass effect */
+        .glass-dark {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Search container */
+        .search-container {
+            position: relative;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <!-- Flash Messages -->
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+        <div class="fixed top-4 right-4" style="z-index: 9999 !important;">
+            <div class="w-fit alert alert-{{ type == 'success' ? 'success' : type == 'error' ? 'error' : 'info' }} shadow-lg">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-{{ type == 'success' ? 'check-circle' : type == 'error' ? 'exclamation-circle' : 'info-circle' }}"></i>
+                    <span>{{ message }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% endfor %}
+    
+    <main class="min-h-screen bg-gradient-to-br from-gray-900 to-slate-900">
+        <div class="container mx-auto px-4 py-8">
+            <!-- Header mit Titel -->
+            <div class="mb-8 animate-fade-in-up">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6">
+                    <div>
+                        <h1 class="text-3xl font-bold text-white mb-2">Branchenverwaltung</h1>
+                        <p class="text-gray-400">Verwalten Sie die Branchen der Unternehmen</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <a href="{{ path('admin_companies_index') }}" class="btn glass-dark text-white border border-gray-700 hover:bg-gray-800 flex items-center gap-2">
+                            <i class="fas fa-arrow-left mr-2"></i> Zurück zu Unternehmen
+                        </a>
+                        <a href="{{ path('admin_sectors_new') }}" class="btn bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:from-blue-700 hover:to-purple-700 flex items-center gap-2">
+                            <i class="fas fa-plus"></i> Neue Branche
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suchleiste -->
+            <form method="get" class="glass-dark rounded-2xl p-6 mb-6 border border-gray-700">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="flex-1">
+                        <div class="relative search-container">
+                            <i class="fas fa-search search-icon"></i>
+                            <input 
+                                type="search" 
+                                name="search"
+                                value="{{ search }}"
+                                placeholder="Nach Name suchen (EN, DE, VI)..."
+                                class="input w-full pl-12 bg-gray-800 border-gray-700 text-white placeholder-gray-500 focus:border-blue-500"
+                            />
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <button type="submit" class="btn bg-blue-600 text-white hover:bg-blue-700">
+                            <i class="fas fa-filter mr-2"></i>Suchen
+                        </button>
+                        {% if search %}
+                            <a href="{{ path('admin_sectors_index') }}" class="btn bg-gray-700 text-white hover:bg-gray-600">
+                                <i class="fas fa-times mr-2"></i>Zurücksetzen
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+
+            <!-- Branchen Tabelle -->
+            <div class="bg-gray-800 rounded-2xl shadow-xl border border-gray-700">
+                <div class="gradient-border-top"></div>
+                <div class="overflow-x-auto">
+                    <table class="table w-full table-dark">
+                        <thead>
+                            <tr>
+                                <th class="text-white">ID</th>
+                                <th class="text-white">Name (Englisch)</th>
+                                <th class="text-white">Name (Deutsch)</th>
+                                <th class="text-white">Name (Vietnamesisch)</th>
+                                {# <th class="text-white">Erstellungsdatum</th> #}
+                                <th class="text-white text-end">Aktionen</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sector in pagination %}
+                            <tr class="hover:bg-gray-700/50 transition-all border-b border-gray-700">
+                                <td class="text-white">{{ sector.id }}</td>
+                                <td class="text-white font-medium">{{ sector.nameEn }}</td>
+                                <td class="text-gray-300">{{ sector.nameDe }}</td>
+                                <td class="text-gray-300">{{ sector.nameVi }}</td>
+                                {# <td class="text-gray-400">{{ sector.createdAt|date('d/m/Y') }}</td> #}
+                                <td class="text-end">
+                                    <div class="flex justify-end gap-2">
+                                        <a href="{{ path('admin_sectors_edit', {'id': sector.id}) }}" 
+                                           class="btn btn-sm btn-circle bg-blue-900/30 text-blue-400 hover:bg-blue-800 hover:text-white"
+                                           title="Bearbeiten">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="POST" 
+                                              action="{{ path('admin_sectors_delete', {'id': sector.id}) }}"
+                                              class="inline"
+                                              onsubmit="return confirm('Diese Branche löschen?')">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ sector.id) }}">
+                                            <button type="submit" 
+                                                    class="btn btn-sm btn-circle bg-red-900/30 text-red-400 hover:bg-red-800 hover:text-white"
+                                                    title="Löschen">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-16">
+                                    <div class="inline-block p-8 rounded-full bg-gray-700 mb-6">
+                                        <i class="fas fa-industry text-5xl text-gray-500"></i>
+                                    </div>
+                                    <h3 class="text-xl font-semibold text-white mb-2">
+                                        {% if search %}
+                                            Keine Ergebnisse für "{{ search }}"
+                                        {% else %}
+                                            Keine Branchen gefunden
+                                        {% endif %}
+                                    </h3>
+                                    <p class="text-gray-400 mb-6">
+                                        {% if search %}
+                                            Versuchen Sie andere Suchbegriffe
+                                        {% else %}
+                                            Beginnen Sie mit der Erstellung einer neuen Branche
+                                        {% endif %}
+                                    </p>
+                                    {% if search %}
+                                        <a href="{{ path('admin_sectors_index') }}" class="btn bg-gray-700 text-white hover:bg-gray-600">
+                                            <i class="fas fa-redo mr-2"></i>Zurücksetzen
+                                        </a>
+                                    {% else %}
+                                        <a href="{{ path('admin_sectors_new') }}" class="btn bg-gray-700 text-white hover:bg-gray-600">
+                                            <i class="fas fa-plus mr-2"></i>Branche erstellen
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if pagination.getTotalItemCount > 0 %}
+                <div class="border-t border-gray-700 px-4 py-3">
+                    <div class="flex items-center justify-between">
+                        <div class="text-sm text-gray-400">
+                            Zeige 
+                            <span class="font-bold text-white">{{ pagination.getItemNumberPerPage * (pagination.getCurrentPageNumber - 1) + 1 }}</span>
+                            bis 
+                            <span class="font-bold text-white">{{ min(pagination.getItemNumberPerPage * pagination.getCurrentPageNumber, pagination.getTotalItemCount) }}</span>
+                            von 
+                            <span class="font-bold text-white">{{ pagination.getTotalItemCount }}</span>
+                            Einträgen
+                            (Seite {{ pagination.getCurrentPageNumber }} von {{ pagination.getPageCount }})
+                        </div>
+                        <div class="flex gap-2">
+                            {# Vorherige Seite #}
+                            {% if pagination.getCurrentPageNumber > 1 %}
+                                <a href="{{ path('admin_sectors_index', {page: pagination.getCurrentPageNumber - 1, search: search}) }}" 
+                                class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            {% else %}
+                                <button class="btn btn-sm bg-gray-800 text-gray-500 cursor-not-allowed" disabled>
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                            {% endif %}
+                            
+                            {# Seitenzahlen #}
+                            {% set startPage = max(1, pagination.getCurrentPageNumber - 2) %}
+                            {% set endPage = min(pagination.getPageCount, pagination.getCurrentPageNumber + 2) %}
+                            
+                            {% if startPage > 1 %}
+                                <a href="{{ path('admin_sectors_index', {page: 1, search: search}) }}" 
+                                class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">1</a>
+                                {% if startPage > 2 %}
+                                    <span class="flex items-center px-2 text-gray-500">...</span>
+                                {% endif %}
+                            {% endif %}
+                            
+                            {% for page in startPage..endPage %}
+                                {% if page == pagination.getCurrentPageNumber %}
+                                    <button class="btn btn-sm bg-blue-600 text-white">{{ page }}</button>
+                                {% else %}
+                                    <a href="{{ path('admin_sectors_index', {page: page, search: search}) }}" 
+                                    class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">{{ page }}</a>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if endPage < pagination.getPageCount %}
+                                {% if endPage < pagination.getPageCount - 1 %}
+                                    <span class="flex items-center px-2 text-gray-500">...</span>
+                                {% endif %}
+                                <a href="{{ path('admin_sectors_index', {page: pagination.getPageCount, search: search}) }}" 
+                                class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">{{ pagination.getPageCount }}</a>
+                            {% endif %}
+
+                            {# Nächste Seite #}
+                            {% if pagination.getCurrentPageNumber < pagination.getPageCount %}
+                                <a href="{{ path('admin_sectors_index', {page: pagination.getCurrentPageNumber + 1, search: search}) }}" 
+                                class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            {% else %}
+                                <button class="btn btn-sm bg-gray-800 text-gray-500 cursor-not-allowed" disabled>
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+    <script>
+        // JavaScript für Suche mit Verzögerung
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.querySelector('input[name="search"]');
+            let searchTimeout;
+            
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        const search = this.value;
+                        const url = new URL(window.location.href);
+                        url.searchParams.set('search', search);
+                        url.searchParams.set('page', 1); // Zurück zur ersten Seite
+                        window.location.href = url.toString();
+                    }, 500);
+                });
+            }
+        });
+    </script>
+{% endblock %}

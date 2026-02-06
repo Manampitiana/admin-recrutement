@@ -1,0 +1,281 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Mein Profil – Administration{% endblock %}
+
+{% block styles %}
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@3.7.3/dist/full.css" rel="stylesheet" type="text/css" />
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+        }
+        /* Header dark */
+        .header-dark {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Navigation active */
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white !important;
+            border: none;
+        }
+        .profile-card {
+            background: linear-gradient(145deg, #1e293b, #172033);
+            border: 1px solid #334155;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        
+        .profile-header {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            padding: 3rem 2rem;
+            position: relative;
+        }
+        
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid white;
+            overflow: hidden;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .stats-card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            border-color: #3b82f6;
+        }
+        
+        .info-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid #334155;
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            color: #94a3b8;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .info-value {
+            color: #f8fafc;
+            font-weight: 500;
+        }
+    </style>
+{% endblock %}
+{% block body %}
+    <div class="min-h-screen bg-gradient-to-br from-gray-900 to-slate-900 py-8">
+        <div class="container mx-auto px-4 max-w-6xl">
+            
+            <!-- Brotkrümel -->
+            <div class="mb-8">
+                <div class="flex items-center gap-2 text-sm text-gray-400">
+                    <a href="{{ path('admin_dashboard') }}" class="hover:text-white transition-colors">
+                        <i class="fas fa-home"></i>
+                    </a>
+                    <i class="fas fa-chevron-right text-xs"></i>
+                    <span class="text-white">Mein Profil</span>
+                </div>
+            </div>
+            
+            <!-- Kopfzeile -->
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-white mb-2">Mein Administrator-Profil</h1>
+                <p class="text-gray-400">Verwalten Sie Ihre persönlichen Informationen und Einstellungen</p>
+            </div>
+            
+            <!-- Flash-Nachrichten -->
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                <div class="fixed top-4 right-4" style="z-index: 9999 !important;">
+                    <div class="w-fit alert alert-{{ type == 'success' ? 'success' : type == 'error' ? 'error' : 'info' }} shadow-lg">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-{{ type == 'success' ? 'check-circle' : type == 'error' ? 'exclamation-circle' : 'info-circle' }}"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% endfor %}
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Linke Spalte: Foto und Info -->
+                <div class="lg:col-span-1">
+                    <div class="profile-card">
+                        <div class="profile-header flex flex-col items-center text-center">
+                            <div class="profile-avatar mb-4">
+                                {% if admin.profileImage %}
+                                    <img src="{{ asset('uploads/profiles/' ~ admin.profileImage) }}" 
+                                        alt="{{ admin.fullName }}">
+                                {% else %}
+                                    <span>{{ admin.initials }}</span>
+                                {% endif %}
+                            </div>
+                            
+                            <h2 class="text-2xl font-bold text-white mb-2">{{ admin.fullName }}</h2>
+                            <div class="flex items-center gap-2 text-white/80">
+                                <i class="fas fa-user-shield"></i>
+                                <span>Administrator</span>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6">
+                            <div class="space-y-4">
+                                <div class="info-item">
+                                    <div class="info-label">E-Mail</div>
+                                    <div class="info-value">{{ admin.email }}</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">Mitglied seit</div>
+                                    <div class="info-value">{{ admin.createdAt|date('d/m/Y') }}</div>
+                                </div>
+                                
+                                {% if admin.updatedAt %}
+                                <div class="info-item">
+                                    <div class="info-label">Letzte Aktualisierung</div>
+                                    <div class="info-value">{{ admin.updatedAt|date('d/m/Y') }}</div>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mt-8 space-y-3">
+                                <a href="{{ path('admin_profile_edit') }}" 
+                                class="btn btn-block bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:from-blue-700 hover:to-purple-700">
+                                    <i class="fas fa-edit mr-2"></i> Profil bearbeiten
+                                </a>
+                                
+                                <a href="{{ path('admin_change_password') }}" 
+                                class="btn btn-block bg-gray-700 text-white hover:bg-gray-600">
+                                    <i class="fas fa-key mr-2"></i> Passwort ändern
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Rechte Spalte: Statistiken und Aktivitäten -->
+                <div class="lg:col-span-2">
+                    <!-- ✅ STATISTIKEN DYNAMISCH -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-white mb-6">Meine Aktivitäten</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="stats-card">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm text-gray-400">Erstellte Stellenangebote</p>
+                                        <h4 class="text-2xl font-bold text-white">{{ stats.offres_created }}</h4>
+                                    </div>
+                                    <div class="p-3 rounded-full bg-blue-900/30">
+                                        <i class="fas fa-briefcase text-blue-400 text-2xl"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="stats-card">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm text-gray-400">Bestätigte Unternehmen</p>
+                                        <h4 class="text-2xl font-bold text-white">{{ stats.companies_validated }}</h4>
+                                    </div>
+                                    <div class="p-3 rounded-full bg-green-900/30">
+                                        <i class="fas fa-building text-green-400 text-2xl"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="stats-card">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm text-gray-400">Bearbeitete Bewerbungen</p>
+                                        <h4 class="text-2xl font-bold text-white">{{ stats.candidatures_processed }}</h4>
+                                    </div>
+                                    <div class="p-3 rounded-full bg-purple-900/30">
+                                        <i class="fas fa-users text-purple-400 text-2xl"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="stats-card">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm text-gray-400">Gesamtaktionen</p>
+                                        <h4 class="text-2xl font-bold text-white">{{ stats.total_actions }}</h4>
+                                    </div>
+                                    <div class="p-3 rounded-full bg-yellow-900/30">
+                                        <i class="fas fa-chart-line text-yellow-400 text-2xl"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- ✅ ACTIVITÉS DYNAMIQUES -->
+                    <div class="bg-gray-800/50 border border-gray-700 rounded-2xl p-6">
+                        <h3 class="text-xl font-bold text-white mb-6">Meine letzten Aktionen</h3>
+                        <div class="space-y-4">
+                            {% for activity in activities %}
+                                <div class="flex items-start gap-3 p-3 hover:bg-gray-700/30 rounded-lg transition-colors">
+                                    <div class="p-2 rounded-full bg-{{ activity.color }}-900/30 flex-shrink-0">
+                                        <i class="fas fa-{{ activity.icon }} text-{{ activity.color }}-400"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-white text-sm">
+                                            <span class="font-semibold">Sie</span> 
+                                            {{ activity.description }}
+                                        </p>
+                                        <p class="text-xs text-gray-400 mt-1">{{ activity.timeAgo }}</p>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <p class="text-gray-400 text-center py-8">Noch keine Aktivitäten</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

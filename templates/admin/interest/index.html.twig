@@ -1,0 +1,1035 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Interessensbekundungen – Admin VIETALL{% endblock %}
+
+{% block styles %}
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@3.7.3/dist/full.css" rel="stylesheet" type="text/css" />
+    
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --info: #0ea5e9;
+            --border: #334155;
+        }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+        
+        /* Header dark */
+        .header-dark {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Navigation active */
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white !important;
+            border: none;
+        }
+        
+        /* Cards statistiques */
+        .stat-card-dark {
+            background: linear-gradient(145deg, #1e293b, #172033);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card-dark:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-primary);
+        }
+        
+        .stat-card-dark::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        }
+        
+        /* Table */
+        .table-dark {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .table-dark thead {
+            background: rgba(30, 41, 59, 0.8);
+        }
+        
+        .table-dark th {
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+        
+        .table-dark tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.2s ease;
+        }
+        
+        .table-dark tbody tr:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        /* Badges */
+        .badge-dark {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .badge-pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        .badge-validated {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .badge-rejected {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .badge-inactive {
+            background: rgba(148, 163, 184, 0.2);
+            color: var(--text-secondary);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+        }
+        
+        .badge-sent {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        .badge-reviewed {
+            background: rgba(14, 165, 233, 0.2);
+            color: var(--info);
+            border: 1px solid rgba(14, 165, 233, 0.3);
+        }
+        
+        .badge-approved {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .badge-rejected {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        /* Boutons */
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateX(-10px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateX(0); 
+            }
+        }
+        
+        .table-row {
+            animation: slideIn 0.3s ease-out both;
+        }
+        
+        /* Glass effect */
+        .glass-dark {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Avatar placeholder */
+        .avatar-placeholder {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.125rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-primary);
+            border-radius: 4px;
+        }
+        
+        /* Gradient border top */
+        .gradient-border-top {
+            height: 4px;
+            background: linear-gradient(90deg, 
+                var(--accent-primary), 
+                var(--accent-secondary),
+                var(--success)
+            );
+        }
+
+        /* Search container */
+        .search-container {
+            position: relative;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        /* Modal */
+        .modal-dark {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+        }
+
+        /* Animation pour les modals */
+        .modal-enter {
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <!-- Flash-Nachrichten -->
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+        <div class="fixed top-4 right-4 z-50">
+            <div class="alert alert-{{ type == 'success' ? 'success' : type == 'error' ? 'error' : 'info' }} shadow-lg">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-{{ type == 'success' ? 'check-circle' : type == 'error' ? 'exclamation-circle' : 'info-circle' }}"></i>
+                    <span>{{ message }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% endfor %}
+
+    <!-- Hauptinhalt -->
+    <main class="min-h-screen bg-gradient-to-br from-gray-900 to-slate-900">
+        <div class="container mx-auto px-4 py-8">
+            <!-- Kopfzeile mit Titel -->
+            <div class="mb-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6">
+                    <div>
+                        <h1 class="text-3xl font-bold text-white mb-2">Interessenanfragen</h1>
+                        <p class="text-gray-400">Verwalten Sie Interessenanfragen von Unternehmen an Kandidaten</p>
+                    </div>
+                    <div class="flex gap-3 flex-wrap">
+                        <a href="{{ path('admin_interest_export') }}" class="btn glass-dark text-white border border-gray-700 hover:bg-gray-800 flex items-center gap-2">
+                            <i class="fas fa-file-export"></i>
+                            CSV exportieren
+                        </a>
+                        <button id="refresh-btn" class="btn glass-dark text-white border border-gray-700 hover:bg-gray-800 flex items-center gap-2">
+                            <i class="fas fa-sync-alt"></i>
+                            Aktualisieren
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistik-Karten -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+                <!-- Karte Gesamt -->
+                <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.1s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-400 uppercase tracking-wider">Gesamtanfragen</p>
+                            <h3 class="text-3xl font-bold text-white mt-2">{{ stats.total|default(0) }}</h3>
+                        </div>
+                        <div class="p-3 rounded-full bg-blue-900/30">
+                            <i class="fas fa-handshake text-blue-400 text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-700">
+                        <p class="text-sm text-gray-400">Unternehmen → Kandidaten</p>
+                    </div>
+                </div>
+                
+                <!-- Karte Ausstehend (sent) -->
+                <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.2s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-400 uppercase tracking-wider">Gesendet</p>
+                            <h3 class="text-3xl font-bold text-white mt-2">{{ stats.sent|default(0) }}</h3>
+                        </div>
+                        <div class="p-3 rounded-full bg-yellow-900/30">
+                            <i class="fas fa-clock text-yellow-400 text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-700">
+                        <p class="text-sm text-gray-400">Warten auf Bearbeitung</p>
+                    </div>
+                </div>
+                
+                <!-- Karte In Prüfung -->
+                <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.3s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-400 uppercase tracking-wider">In Prüfung</p>
+                            <h3 class="text-3xl font-bold text-white mt-2">{{ stats.reviewed|default(0) }}</h3>
+                        </div>
+                        <div class="p-3 rounded-full bg-info-900/30">
+                            <i class="fas fa-eye text-info text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-700">
+                        <p class="text-sm text-gray-400">In Bewertung</p>
+                    </div>
+                </div>
+                
+                <!-- Karte Genehmigt -->
+                <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.4s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-400 uppercase tracking-wider">Genehmigt</p>
+                            <h3 class="text-3xl font-bold text-white mt-2">{{ stats.approved|default(0) }}</h3>
+                        </div>
+                        <div class="p-3 rounded-full bg-green-900/30">
+                            <i class="fas fa-check-circle text-green-400 text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-700">
+                        <p class="text-sm text-gray-400">Vom Admin validiert</p>
+                    </div>
+                </div>
+                
+                <!-- Karte Abgelehnt -->
+                <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.5s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-400 uppercase tracking-wider">Abgelehnt</p>
+                            <h3 class="text-3xl font-bold text-white mt-2">{{ stats.rejected|default(0) }}</h3>
+                        </div>
+                        <div class="p-3 rounded-full bg-red-900/30">
+                            <i class="fas fa-times-circle text-red-400 text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-700">
+                        <p class="text-sm text-gray-400">Nicht berücksichtigt</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suchleiste und Filter -->
+            <form method="get" class="glass-dark rounded-2xl p-6 mb-6 border border-gray-700">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="flex-1">
+                        <div class="relative search-container">
+                            <i class="fas fa-search search-icon"></i>
+                            <input 
+                                type="search" 
+                                name="search"
+                                value="{{ search|default('') }}"
+                                placeholder="Nach Unternehmen, Kandidat, E-Mail suchen..."
+                                class="input w-full pl-12 bg-gray-800 border-gray-700 text-white placeholder-gray-500 focus:border-blue-500"
+                            />
+                        </div>
+                    </div>
+                    <div class="flex gap-3 flex-wrap">
+                        <select name="status" class="select bg-gray-800 border-gray-700 text-white">
+                            <option value="all" {% if currentFilter == 'all' or not currentFilter %}selected{% endif %}>Alle Status</option>
+                            <option value="sent" {% if currentFilter == 'sent' %}selected{% endif %}>Gesendet</option>
+                            <option value="reviewed" {% if currentFilter == 'reviewed' %}selected{% endif %}>In Prüfung</option>
+                            <option value="approved" {% if currentFilter == 'approved' %}selected{% endif %}>Genehmigt</option>
+                            <option value="rejected" {% if currentFilter == 'rejected' %}selected{% endif %}>Abgelehnt</option>
+                        </select>
+                        <button type="submit" class="btn bg-blue-600 text-white hover:bg-blue-700">
+                            <i class="fas fa-filter mr-2"></i>Filtern
+                        </button>
+                        {% if search or (currentFilter and currentFilter != 'all') %}
+                        <a href="{{ path('admin_interest') }}" class="btn bg-gray-700 text-white hover:bg-gray-600">
+                            <i class="fas fa-times mr-2"></i>Zurücksetzen
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+
+            <!-- Tabelle der Interessenanfragen -->
+            <div class="bg-gray-800 rounded-2xl shadow-xl border border-gray-700">
+                <div class="gradient-border-top"></div>
+                <div class="overflow-x-auto">
+                    <table class="table w-full table-dark">
+                        <thead>
+                            <tr>
+                                <th class="text-white">ID</th>
+                                <th class="text-white">Datum</th>
+                                <th class="text-white">Unternehmen</th>
+                                <th class="text-white">Kandidat</th>
+                                <th class="text-white">Art der Suche</th>
+                                <th class="text-white">Status</th>
+                                <th class="text-white text-end">Aktionen</th>
+                            </tr>
+                        </thead>
+                        <tbody id="interests-table-body">
+                            {# ÄNDERE DIESEN TEIL - NUR PAGINATION VERWENDEN #}
+                            {% for interest in pagination %}
+                            <tr class="hover:bg-gray-700/50 transition-all border-b border-gray-700 group table-row"
+                                style="animation-delay: {{ loop.index * 0.05 }}s"
+                                data-interest-id="{{ interest.id }}"
+                                data-company-name="{{ interest.company.companyName|default('') }}"
+                                data-candidate-name="{{ interest.candidate.firstName|default('') }} {{ interest.candidate.lastName|default('') }}"
+                                data-candidate-id="{{ interest.candidate.id|default('') }}"
+                                data-company-email="{{ interest.company.user.email|default('') }}"
+                                data-candidate-email="{{ interest.candidate.user.email|default('') }}"
+                                data-status="{{ interest.status }}">
+                                
+                               <td>
+                                    <div class="font-mono text-blue-400">
+                                        #{{ (pagination.getCurrentPageNumber - 1) * pagination.getItemNumberPerPage + loop.index }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="text-sm text-white">{{ interest.createdAt|date('d/m/Y H:i') }}</div>
+                                </td>
+                                <td>
+                                    <div class="flex items-center gap-3">
+                                        <div class="avatar-placeholder w-10 h-10 text-sm">
+                                            <i class="fas fa-building"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-bold text-white">{{ interest.company.companyName|default('N/A') }}</div>
+                                            <div class="text-xs text-gray-400">
+                                                <i class="fas fa-industry mr-1"></i>
+                                                {{ interest.company.sector.nameEn|default('Nicht angegeben') }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="flex items-center gap-3">
+                                        <div class="avatar-placeholder w-10 h-10 text-sm bg-gradient-to-r from-purple-600 to-pink-600">
+                                            {{ (interest.candidate.firstName|first|upper) ~ (interest.candidate.lastName|first|upper) }}
+                                        </div>
+                                        <div>
+                                            <div class="font-medium text-white">
+                                                {{ interest.candidate.firstName|default('') }} {{ interest.candidate.lastName|default('') }}
+                                            </div>
+                                            <div class="text-xs text-gray-400">
+                                                ID: {{ interest.candidate.id|default('N/A') }}
+                                                {% if interest.candidate.professionalPreference %}
+                                                    | {{ interest.candidate.professionalPreference.searchType|default('') }}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if interest.candidate.professionalPreference %}
+                                        <div class="text-sm text-white">{{ interest.candidate.professionalPreference.searchType|default('N/A') }}</div>
+                                        <div class="text-xs text-gray-400">
+                                            {{ interest.candidate.professionalPreference.sector.nameEn|default('') }}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-gray-400 text-sm">Nicht angegeben</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% set statusClass = {
+                                        'sent': 'badge-sent',
+                                        'reviewed': 'badge-reviewed',
+                                        'approved': 'badge-approved',
+                                        'rejected': 'badge-rejected'
+                                    }[interest.status] %}
+                                    
+                                    {% set statusText = {
+                                        'sent': 'Gesendet',
+                                        'reviewed': 'In Prüfung',
+                                        'approved': 'Genehmigt',
+                                        'rejected': 'Abgelehnt'
+                                    }[interest.status] %}
+                                    
+                                    {% set statusIcon = {
+                                        'sent': 'fa-clock',
+                                        'reviewed': 'fa-eye',
+                                        'approved': 'fa-check',
+                                        'rejected': 'fa-times'
+                                    }[interest.status] %}
+                                    
+                                    <span class="badge-dark {{ statusClass }}">
+                                        <i class="fas {{ statusIcon }} mr-1"></i>
+                                        {{ statusText }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="flex justify-end gap-2">
+                                        <!-- Details ansehen -->
+                                        <button onclick="viewInterestDetails({{ interest.id }})"
+                                           class="btn btn-sm btn-circle bg-blue-900/30 text-blue-400 hover:bg-blue-800 hover:text-white"
+                                           title="Details ansehen">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        
+                                        <!-- Genehmigen (wenn sent oder reviewed) -->
+                                        {% if interest.status in ['sent', 'reviewed'] %}
+                                        <form method="POST" 
+                                              action="{{ path('admin_interest_update_status', {'id': interest.id}) }}"
+                                              class="inline"
+                                              onsubmit="return confirm('Diese Interessenanfrage genehmigen?')">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('approve_' ~ interest.id) }}">
+                                            <input type="hidden" name="status" value="approved">
+                                            <button type="submit" 
+                                                    class="btn btn-sm btn-circle bg-green-900/30 text-green-400 hover:bg-green-800 hover:text-white"
+                                                    title="Genehmigen">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                        
+                                        <!-- Ablehnen (wenn sent oder reviewed) -->
+                                        {% if interest.status in ['sent', 'reviewed'] %}
+                                        <form method="POST" 
+                                              action="{{ path('admin_interest_update_status', {'id': interest.id}) }}"
+                                              class="inline"
+                                              onsubmit="return confirm('Diese Interessenanfrage ablehnen?')">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('reject_' ~ interest.id) }}">
+                                            <input type="hidden" name="status" value="rejected">
+                                            <button type="submit" 
+                                                    class="btn btn-sm btn-circle bg-red-900/30 text-red-400 hover:bg-red-800 hover:text-white"
+                                                    title="Ablehnen">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                        
+                                        <!-- In Prüfung setzen (wenn sent) -->
+                                        {% if interest.status == 'sent' %}
+                                        <form method="POST" 
+                                              action="{{ path('admin_interest_update_status', {'id': interest.id}) }}"
+                                              class="inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('review_' ~ interest.id) }}">
+                                            <input type="hidden" name="status" value="reviewed">
+                                            <button type="submit" 
+                                                    class="btn btn-sm btn-circle bg-info-900/30 text-info hover:bg-info-800 hover:text-white"
+                                                    title="In Prüfung setzen">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                        
+                                        <!-- Unternehmen kontaktieren -->
+                                        <a href="mailto:{{ interest.company.user.email|default('') }}?subject=Interessenanfrage - Kandidat {{ interest.candidate.id }}"
+                                           class="btn btn-sm btn-circle bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white"
+                                           title="Unternehmen kontaktieren">
+                                            <i class="fas fa-building"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                                
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-16">
+                                    <div class="inline-block p-8 rounded-full bg-gray-700 mb-6">
+                                        <i class="fas fa-handshake text-5xl text-gray-500"></i>
+                                    </div>
+                                    <h3 class="text-xl font-semibold text-white mb-2">Keine Interessenanfragen gefunden</h3>
+                                    <p class="text-gray-400 mb-6">
+                                        {% if search or (currentFilter and currentFilter != 'all') %}
+                                            Keine Ergebnisse entsprechen Ihren Suchkriterien.
+                                        {% else %}
+                                            Unternehmen haben noch kein Interesse an Kandidaten signalisiert.
+                                        {% endif %}
+                                    </p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination - ÄNDERE DIESEN TEIL -->
+                {% if pagination.getTotalItemCount > 0 %}
+                <div class="border-t border-gray-700 px-4 py-3">
+                    <div class="flex items-center justify-between">
+                        <div class="text-sm text-gray-400">
+                            Anzeige von 
+                            <span class="font-bold text-white">{{ pagination.getItemNumberPerPage * (pagination.getCurrentPageNumber - 1) + 1 }}</span>
+                            bis 
+                            <span class="font-bold text-white">{{ min(pagination.getItemNumberPerPage * pagination.getCurrentPageNumber, pagination.getTotalItemCount) }}</span>
+                            von 
+                            <span class="font-bold text-white">{{ pagination.getTotalItemCount }}</span>
+                            Anfrage(n)
+                            (Seite {{ pagination.getCurrentPageNumber }} von {{ pagination.getPageCount }})
+                        </div>
+                        <div class="flex gap-2">
+                            {# Vorherige Schaltfläche #}
+                            {% if pagination.getCurrentPageNumber > 1 %}
+                                <a href="{{ path('admin_interest', {page: pagination.getCurrentPageNumber - 1, search: search, status: currentFilter}) }}" 
+                                class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            {% else %}
+                                <button class="btn btn-sm bg-gray-800 text-gray-500 cursor-not-allowed" disabled>
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                            {% endif %}
+                            
+                            {# Seitenzahlen #}
+                            {% set startPage = max(1, pagination.getCurrentPageNumber - 2) %}
+                            {% set endPage = min(pagination.getPageCount, pagination.getCurrentPageNumber + 2) %}
+                            
+                            {% if startPage > 1 %}
+                                <a href="{{ path('admin_interest', {page: 1, search: search, status: currentFilter}) }}" 
+                                class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">1</a>
+                                {% if startPage > 2 %}
+                                    <span class="flex items-center px-2 text-gray-500">...</span>
+                                {% endif %}
+                            {% endif %}
+                            
+                            {% for page in startPage..endPage %}
+                                {% if page == pagination.getCurrentPageNumber %}
+                                    <button class="btn btn-sm bg-blue-600 text-white">{{ page }}</button>
+                                {% else %}
+                                    <a href="{{ path('admin_interest', {page: page, search: search, status: currentFilter}) }}" 
+                                    class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">{{ page }}</a>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if endPage < pagination.getPageCount %}
+                                {% if endPage < pagination.getPageCount - 1 %}
+                                    <span class="flex items-center px-2 text-gray-500">...</span>
+                                {% endif %}
+                                <a href="{{ path('admin_interest', {page: pagination.getPageCount, search: search, status: currentFilter}) }}" 
+                                class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">{{ pagination.getPageCount }}</a>
+                            {% endif %}
+
+                            {# Nächste Schaltfläche #}
+                            {% if pagination.getCurrentPageNumber < pagination.getPageCount %}
+                                <a href="{{ path('admin_interest', {page: pagination.getCurrentPageNumber + 1, search: search, status: currentFilter}) }}" 
+                                class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            {% else %}
+                                <button class="btn btn-sm bg-gray-800 text-gray-500 cursor-not-allowed" disabled>
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal für Interessenanfrage-Details -->
+    <div id="interest-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 modal-enter">
+        <div class="modal-dark rounded-2xl p-8 max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-gray-700">
+            <div class="flex justify-between items-center mb-8">
+                <div class="flex items-center gap-4">
+                    <div class="avatar-placeholder text-xl w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-white">Details der Interessenanfrage</h3>
+                        <p class="text-gray-400" id="modal-interest-id"></p>
+                    </div>
+                </div>
+                <button id="close-interest-modal" class="btn btn-ghost text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            
+            <div id="modal-content" class="space-y-8">
+                <!-- Inhalt wird durch JavaScript generiert -->
+            </div>
+            
+            <div class="flex justify-end gap-3 mt-8 pt-6 border-t border-gray-700">
+                <button id="contact-company-btn" class="btn bg-blue-600 text-white hover:bg-blue-700">
+                    <i class="fas fa-building mr-2"></i>
+                    Unternehmen kontaktieren
+                </button>
+                <button id="close-interest-modal-2" class="btn bg-gray-700 text-white hover:bg-gray-600">
+                    Schließen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Globale Variablen
+        let searchTimeout;
+        
+        // Initialisierung
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+        });
+
+        // Alle Event-Listener einrichten
+        function setupEventListeners() {
+            // 1. Aktualisieren-Button
+            const refreshBtn = document.getElementById('refresh-btn');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', function() {
+                    window.location.reload();
+                });
+            }
+            
+            // 2. Modal Details
+            const closeModalBtns = document.querySelectorAll('#close-interest-modal, #close-interest-modal-2');
+            closeModalBtns.forEach(btn => {
+                btn.addEventListener('click', hideInterestModal);
+            });
+            
+            // Modal durch Klicken außerhalb schließen
+            const interestModal = document.getElementById('interest-modal');
+            if (interestModal) {
+                interestModal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        hideInterestModal();
+                    }
+                });
+            }
+            
+            // 3. Escape-Taste zum Schließen des Modals
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    hideInterestModal();
+                }
+            });
+            
+            // 4. Suche mit Verzögerung
+            const searchInput = document.querySelector('input[name="search"]');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        this.form.submit();
+                    }, 500);
+                });
+            }
+        }
+
+        // Modal für Details anzeigen
+        function showInterestModal() {
+            const modal = document.getElementById('interest-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        // Modal für Details ausblenden
+        function hideInterestModal() {
+            const modal = document.getElementById('interest-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // Funktion zum Anzeigen der Details einer Interessenanfrage
+        function viewInterestDetails(interestId) {
+            // Daten aus dem DOM abrufen
+            const row = document.querySelector(`tr[data-interest-id="${interestId}"]`);
+            
+            if (!row) {
+                alert('Details zu dieser Anfrage konnten nicht gefunden werden.');
+                return;
+            }
+            
+            // Daten aus data-* Attributen abrufen
+            const companyName = row.dataset.companyName || 'Nicht angegeben';
+            const candidateName = row.dataset.candidateName || 'Nicht angegeben';
+            const candidateId = row.dataset.candidateId || 'N/A';
+            const companyEmail = row.dataset.companyEmail || '';
+            const candidateEmail = row.dataset.candidateEmail || '';
+            const status = row.dataset.status || 'sent';
+            
+            // Titel aktualisieren
+            document.getElementById('modal-interest-id').textContent = `Anfrage #${interestId}`;
+            
+            // Modalinhalt generieren
+            const modalContent = document.getElementById('modal-content');
+            modalContent.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Linke Spalte: Unternehmen -->
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="font-bold text-white mb-4 text-lg flex items-center gap-2">
+                                <i class="fas fa-building text-blue-400"></i>
+                                Unternehmen
+                            </h4>
+                            <div class="p-4 bg-gradient-to-r from-blue-900/30 to-blue-800/20 rounded-lg">
+                                <div class="text-xl font-bold text-white mb-2">${companyName}</div>
+                                <div class="space-y-2 mt-4">
+                                    <div>
+                                        <div class="text-sm text-gray-400 mb-1">E-Mail</div>
+                                        <div class="text-white">${companyEmail || 'Nicht verfügbar'}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-white mb-4 text-lg flex items-center gap-2">
+                                <i class="fas fa-info-circle text-info"></i>
+                                Informationen zur Anfrage
+                            </h4>
+                            <div class="space-y-3">
+                                <div class="flex items-start justify-between p-3 bg-gray-900/50 rounded-lg">
+                                    <span class="text-gray-400">Status:</span>
+                                    <span class="${getStatusBadgeClass(status)}">${getStatusText(status)}</span>
+                                </div>
+                                <div class="flex items-start justify-between p-3 bg-gray-900/50 rounded-lg">
+                                    <span class="text-gray-400">Erstellungsdatum:</span>
+                                    <span class="text-white">${new Date().toLocaleDateString('de-DE')}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rechte Spalte: Kandidat -->
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="font-bold text-white mb-4 text-lg flex items-center gap-2">
+                                <i class="fas fa-user text-purple-400"></i>
+                                Kandidat
+                            </h4>
+                            <div class="p-4 bg-gradient-to-r from-purple-900/30 to-pink-900/20 rounded-lg">
+                                <div class="text-xl font-bold text-white mb-2">${candidateName}</div>
+                                <div class="space-y-2 mt-4">
+                                    <div>
+                                        <div class="text-sm text-gray-400 mb-1">Kandidaten-ID</div>
+                                        <div class="text-white font-mono">${candidateId}</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-gray-400 mb-1">E-Mail (intern)</div>
+                                        <div class="text-white">${candidateEmail || 'Nicht verfügbar'}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-white mb-4 text-lg flex items-center gap-2">
+                                <i class="fas fa-briefcase text-yellow-400"></i>
+                                Verfügbare Aktionen
+                            </h4>
+                            <div class="space-y-3">
+                                <button onclick="contactCompany('${companyEmail}', '${companyName}')" 
+                                        class="btn w-full bg-blue-600 text-white hover:bg-blue-700">
+                                    <i class="fas fa-envelope mr-2"></i>
+                                    Unternehmen kontaktieren
+                                </button>
+                                ${status === 'sent' || status === 'reviewed' ? `
+                                <div class="grid grid-cols-2 gap-3">
+                                    <button onclick="approveInterest(${interestId})" 
+                                            class="btn w-full bg-green-600 text-white hover:bg-green-700">
+                                        <i class="fas fa-check mr-2"></i>
+                                        Genehmigen
+                                    </button>
+                                    <button onclick="rejectInterest(${interestId})" 
+                                            class="btn w-full bg-red-600 text-white hover:bg-red-700">
+                                        <i class="fas fa-times mr-2"></i>
+                                        Ablehnen
+                                    </button>
+                                </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // "Unternehmen kontaktieren"-Button konfigurieren
+            const contactBtn = document.getElementById('contact-company-btn');
+            contactBtn.onclick = () => {
+                contactCompany(companyEmail, companyName);
+            };
+            
+            // Modal anzeigen
+            showInterestModal();
+        }
+
+        // Helper: CSS-Klasse für Badge basierend auf Status
+        function getStatusBadgeClass(status) {
+            const classes = {
+                'sent': 'badge-sent',
+                'reviewed': 'badge-reviewed',
+                'approved': 'badge-approved',
+                'rejected': 'badge-rejected'
+            };
+            return classes[status] || 'badge-sent';
+        }
+
+        // Helper: Statustext
+        function getStatusText(status) {
+            const texts = {
+                'sent': 'Gesendet',
+                'reviewed': 'In Prüfung',
+                'approved': 'Genehmigt',
+                'rejected': 'Abgelehnt'
+            };
+            return texts[status] || status;
+        }
+
+        // Funktion zum Kontaktieren eines Unternehmens
+        function contactCompany(email, name) {
+            if (email) {
+                const subject = encodeURIComponent(`Interessenanfrage - VIETALL - ${name}`);
+                const body = encodeURIComponent(`Guten Tag,\n\nWir möchten Sie bezüglich Ihrer Interessenanfrage für einen Kandidaten kontaktieren.\n\nMit freundlichen Grüßen,\nDas VIETALL-Team`);
+                window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+            } else {
+                alert('E-Mail des Unternehmens nicht verfügbar.');
+            }
+        }
+
+        // Funktion zum Genehmigen einer Interessenanfrage
+        function approveInterest(interestId) {
+            if (confirm('Diese Interessenanfrage genehmigen?')) {
+                fetch(`/admin/interest/${interestId}/update-status`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: `status=approved&_token=${getCsrfToken()}`
+                })
+                .then(response => {
+                    if (response.ok) {
+                        window.location.reload();
+                    } else {
+                        alert('Fehler bei der Genehmigung.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Netzwerkfehler.');
+                });
+            }
+        }
+
+        // Funktion zum Ablehnen einer Interessenanfrage
+        function rejectInterest(interestId) {
+            if (confirm('Diese Interessenanfrage ablehnen?')) {
+                fetch(`/admin/interest/${interestId}/update-status`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: `status=rejected&_token=${getCsrfToken()}`
+                })
+                .then(response => {
+                    if (response.ok) {
+                        window.location.reload();
+                    } else {
+                        alert('Fehler bei der Ablehnung.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Netzwerkfehler.');
+                });
+            }
+        }
+
+        // CSRF-Token von der Seite abrufen
+        function getCsrfToken() {
+            const meta = document.querySelector('meta[name="csrf-token"]');
+            return meta ? meta.getAttribute('content') : '';
+        }
+    </script>
+{% endblock %}

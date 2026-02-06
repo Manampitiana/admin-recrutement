@@ -1,0 +1,669 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bewerbungen - {{ offre.titre }}{% endblock %}
+
+{% block styles %}
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@3.7.3/dist/full.css" rel="stylesheet" type="text/css" />
+    
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --border: #334155;
+        }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: #f8fafc;
+        }
+
+        /* Header dark */
+        .header-dark {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Navigation active */
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white !important;
+            border: none;
+        }
+        
+        .stat-card-dark {
+            background: linear-gradient(145deg, #1e293b, #172033);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card-dark:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .badge-new {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        
+        .badge-progress {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        .badge-accepted {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .badge-rejected {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #1e293b, #172033);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            padding: 1.5rem;
+            border-radius: 16px 16px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .info-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #94a3b8;
+            min-width: 150px;
+            font-size: 0.875rem;
+        }
+
+        .info-value {
+            color: #f8fafc;
+            flex: 1;
+        }
+
+        .avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            margin: 0 auto 1rem;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<!-- Flash Messages -->
+{% for type, messages in app.flashes %}
+    {% for message in messages %}
+    <div class="fixed top-4 right-4" style="z-index: 9999 !important;">
+        <div class="w-fit alert alert-{{ type == 'success' ? 'success' : type == 'error' ? 'error' : 'info' }} shadow-lg">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-{{ type == 'success' ? 'check-circle' : type == 'error' ? 'exclamation-circle' : 'info-circle' }}"></i>
+                <span>{{ message }}</span>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% endfor %}
+<main class="min-h-screen bg-gradient-to-br from-gray-900 to-slate-900">
+    <div class="container mx-auto px-4 py-8">
+        
+        <!-- Breadcrumb -->
+        <div class="mb-6">
+            <div class="flex items-center gap-2 text-sm text-gray-400">
+                <a href="{{ path('admin_dashboard') }}" class="hover:text-white">
+                    <i class="fas fa-home"></i>
+                </a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <a href="{{ path('admin_offres_index') }}" class="hover:text-white">
+                    Stellenangebote
+                </a>
+                <i class="fas fa-chevron-right text-xs"></i>
+                <span class="text-white">Bewerbungen</span>
+            </div>
+        </div>
+        
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-white mb-2">
+                        Bewerbungen - {{ offre.titre }}
+                    </h1>
+                    <p class="text-gray-400">
+                        <i class="fas fa-building mr-2"></i>{{ offre.company.companyName }}
+                        <span class="mx-2">•</span>
+                        <i class="fas fa-map-marker-alt mr-2"></i>{{ offre.lieu }}
+                        <span class="mx-2">•</span>
+                        Ref: {{ offre.reference }}
+                    </p>
+                </div>
+                <a href="{{ path('admin_offres_index') }}" 
+                   class="btn bg-gray-700 text-white hover:bg-gray-600">
+                    <i class="fas fa-arrow-left mr-2"></i>Zurück zu Stellenangeboten
+                </a>
+            </div>
+        </div>
+        
+        <!-- Statistik Karten -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+            <!-- Gesamt -->
+            <div class="stat-card-dark">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-400 uppercase">Gesamt</p>
+                        <h3 class="text-3xl font-bold text-white mt-2">{{ stats.total }}</h3>
+                    </div>
+                    <div class="p-3 rounded-full bg-blue-900/30">
+                        <i class="fas fa-users text-blue-400 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Neue -->
+            <div class="stat-card-dark">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-400 uppercase">Neue</p>
+                        <h3 class="text-3xl font-bold text-white mt-2">{{ stats.new }}</h3>
+                    </div>
+                    <div class="p-3 rounded-full bg-blue-900/30">
+                        <i class="fas fa-envelope text-blue-400 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- In Bearbeitung -->
+            <div class="stat-card-dark">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-400 uppercase">In Bearbeitung</p>
+                        <h3 class="text-3xl font-bold text-white mt-2">{{ stats.inProgress }}</h3>
+                    </div>
+                    <div class="p-3 rounded-full bg-yellow-900/30">
+                        <i class="fas fa-hourglass-half text-yellow-400 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Angenommen -->
+            <div class="stat-card-dark">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-400 uppercase">Angenommen</p>
+                        <h3 class="text-3xl font-bold text-white mt-2">{{ stats.accepted }}</h3>
+                    </div>
+                    <div class="p-3 rounded-full bg-green-900/30">
+                        <i class="fas fa-check-circle text-green-400 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Abgelehnt -->
+            <div class="stat-card-dark">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-400 uppercase">Abgelehnt</p>
+                        <h3 class="text-3xl font-bold text-white mt-2">{{ stats.rejected }}</h3>
+                    </div>
+                    <div class="p-3 rounded-full bg-red-900/30">
+                        <i class="fas fa-times-circle text-red-400 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bewerbungen Tabelle -->
+        <div class="bg-gray-800 rounded-2xl shadow-xl border border-gray-700">
+            <div class="h-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-t-2xl"></div>
+            <div class="overflow-x-auto">
+                <table class="table w-full">
+                    <thead class="bg-gray-900/50">
+                        <tr>
+                            <th class="text-white">Bewerber</th>
+                            <th class="text-white">Kontakt</th>
+                            <th class="text-white">Kompetenzen</th>
+                            <th class="text-white">Datum</th>
+                            <th class="text-white">Status</th>
+                            <th class="text-white text-end">Aktionen</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for candidature in candidatures %}
+                        {% set candidate = candidature.getCandidateProfile() ?? candidature.getCandidate() %}
+                        {% set user = candidate ? candidate.getUser() : null %}
+                        {% set contact = candidate ? candidate.getContacts() : null %}
+                        {% set professionalPreference = candidate ? candidate.getProfessionalPreference() : null %}
+                        
+                        <tr class="hover:bg-gray-700/50 border-b border-gray-700">
+                            <td>
+                                <div class="flex items-center gap-3">
+                                    <div class="avatar-placeholder bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold">
+                                        {% if candidate and candidate.firstName and candidate.lastName %}
+                                            {{ candidate.firstName|first|upper }}{{ candidate.lastName|first|upper }}
+                                        {% elseif user and user.firstName and user.lastName %}
+                                            {{ user.firstName|first|upper }}{{ user.lastName|first|upper }}
+                                        {% else %}
+                                            ??
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-white">
+                                            {% if candidate %}
+                                                {{ candidate.firstName }} {{ candidate.lastName }}
+                                            {% elseif user %}
+                                                {{ user.firstName }} {{ user.lastName }}
+                                            {% else %}
+                                                Bewerber #{{ candidature.id }}
+                                            {% endif %}
+                                        </div>
+                                        <div class="text-sm text-gray-400">
+                                            ID: {{ candidature.id }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text-sm">
+                                    {% if user %}
+                                        <div class="text-white">
+                                            <i class="fas fa-envelope mr-2"></i>
+                                            {{ user.email }}
+                                        </div>
+                                    {% endif %}
+                                    {% if contact and contact.phone %}
+                                        <div class="text-gray-400">
+                                            <i class="fas fa-phone mr-2"></i>
+                                            {{ contact.phone }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text-sm">
+                                    {% if professionalPreference %}
+                                        <div class="text-white">
+                                            Typ: {{ professionalPreference.searchType|default('N/A') }}
+                                        </div>
+                                        {% if professionalPreference.sector is defined and professionalPreference.sector %}
+                                            <div class="text-gray-400">
+                                                Branche: {{ professionalPreference.sector.nameEn|default(professionalPreference.sector.name|default('N/A')) }}
+                                            </div>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-gray-500">Nicht angegeben</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text-sm text-gray-300">
+                                    {{ candidature.datePostulation|date('d/m/Y H:i') }}
+                                </div>
+                            </td>
+                            <td>
+                                {% set statusClass = {
+                                    'envoyée': 'badge-new',
+                                    'en cours': 'badge-progress',
+                                    'acceptée': 'badge-accepted',
+                                    'rejetée': 'badge-rejected'
+                                }[candidature.statut] %}
+                                
+                                <span class="badge-dark {{ statusClass }} px-3 py-1 rounded-full text-xs uppercase">
+                                    {{ candidature.statut }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="flex justify-end gap-2">
+                                    <button 
+                                        class="btn btn-sm btn-circle bg-blue-900/30 text-blue-400 hover:bg-blue-800 view-details-btn"
+                                        title="Details anzeigen"
+                                        data-candidature-id="{{ candidature.id }}"
+                                        data-first-name="{{ candidate ? candidate.firstName|escape('html_attr') : '' }}"
+                                        data-last-name="{{ candidate ? candidate.lastName|escape('html_attr') : '' }}"
+                                        data-email="{{ user ? user.email|escape('html_attr') : '' }}"
+                                        data-phone="{{ contact and contact.phone ? contact.phone|escape('html_attr') : 'N/A' }}"
+                                        data-search-type="{{ professionalPreference ? professionalPreference.searchType|default('N/A')|escape('html_attr') : 'N/A' }}"
+                                        data-sector="{{ (professionalPreference and professionalPreference.sector) ? (professionalPreference.sector.nameEn|default(professionalPreference.sector.name|default('N/A')))|escape('html_attr') : 'N/A' }}"
+                                        data-date-postulation="{{ candidature.datePostulation|date('d/m/Y à H:i')|escape('html_attr') }}"
+                                        data-statut="{{ candidature.statut|escape('html_attr') }}"
+                                        data-lettre-motivation="{{ candidature.lettreMotivation ? candidature.lettreMotivation|escape('html_attr') : '' }}"
+                                    >
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    
+                                    {% if candidature.statut == 'envoyée' %}
+                                    <button onclick="updateStatus({{ candidature.id }}, 'en cours')"
+                                            class="btn btn-sm btn-circle bg-yellow-900/30 text-yellow-400 hover:bg-yellow-800"
+                                            title="In Bearbeitung setzen">
+                                        <i class="fas fa-clock"></i>
+                                    </button>
+                                    {% endif %}
+                                    
+                                    {% if candidature.statut in ['envoyée', 'en cours'] %}
+                                    <button onclick="updateStatus({{ candidature.id }}, 'acceptée')"
+                                            class="btn btn-sm btn-circle bg-green-900/30 text-green-400 hover:bg-green-800"
+                                            title="Annehmen">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    
+                                    <button onclick="updateStatus({{ candidature.id }}, 'rejetée')"
+                                            class="btn btn-sm btn-circle bg-red-900/30 text-red-400 hover:bg-red-800"
+                                            title="Ablehnen">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-16">
+                                <div class="text-gray-400">
+                                    <i class="fas fa-inbox text-5xl mb-4"></i>
+                                    <p>Keine Bewerbungen für dieses Stellenangebot</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal Bewerbungsdetails -->
+<div id="candidatureModal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="text-2xl font-bold text-white">
+                <i class="fas fa-user-circle mr-2"></i>
+                Bewerbungsdetails
+            </h2>
+            <button id="closeModal" class="text-white hover:text-gray-300 text-2xl">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body" id="modalContent">
+            <!-- Der Inhalt wird durch JavaScript ausgefüllt -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // Funktion zum Anzeigen der Bewerbungsdetails
+    function showCandidateDetails(button) {
+        console.log('🔍 Öffne Modal');
+        
+        const modal = document.getElementById('candidatureModal');
+        const modalContent = document.getElementById('modalContent');
+        
+        // Daten vom Button holen
+        const data = {
+            id: button.getAttribute('data-candidature-id'),
+            firstName: button.getAttribute('data-first-name'),
+            lastName: button.getAttribute('data-last-name'),
+            email: button.getAttribute('data-email'),
+            phone: button.getAttribute('data-phone'),
+            searchType: button.getAttribute('data-search-type'),
+            sector: button.getAttribute('data-sector'),
+            datePostulation: button.getAttribute('data-date-postulation'),
+            statut: button.getAttribute('data-statut'),
+            lettreMotivation: button.getAttribute('data-lettre-motivation')
+        };
+        
+        // Initialen generieren
+        const initials = (data.firstName && data.lastName) 
+            ? (data.firstName.charAt(0) + data.lastName.charAt(0)).toUpperCase()
+            : '??';
+        
+        // CSS-Klassen für Status
+        const statusClasses = {
+            'envoyée': 'badge-new',
+            'en cours': 'badge-progress',
+            'acceptée': 'badge-accepted',
+            'rejetée': 'badge-rejected'
+        };
+        
+        // HTML für das Modal generieren
+        modalContent.innerHTML = `
+            <!-- Avatar -->
+            <div class="avatar-large">
+                ${initials}
+            </div>
+            
+            <h3 class="text-2xl font-bold text-center text-white mb-6">
+                ${data.firstName || ''} ${data.lastName || ''}
+            </h3>
+
+            <!-- Persönliche Informationen -->
+            <div class="info-card">
+                <h4 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                    <i class="fas fa-user text-blue-400"></i>
+                    Persönliche Informationen
+                </h4>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-envelope mr-2"></i>E-Mail</span>
+                    <span class="info-value">${data.email || 'Nicht angegeben'}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-phone mr-2"></i>Telefon</span>
+                    <span class="info-value">${data.phone}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-id-card mr-2"></i>Bewerbungs-ID</span>
+                    <span class="info-value">#${data.id}</span>
+                </div>
+            </div>
+
+            <!-- Berufliche Präferenzen -->
+            <div class="info-card">
+                <h4 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                    <i class="fas fa-briefcase text-blue-400"></i>
+                    Berufliche Präferenzen
+                </h4>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-search mr-2"></i>Gesucht</span>
+                    <span class="info-value">${data.searchType}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-industry mr-2"></i>Branche</span>
+                    <span class="info-value">${data.sector}</span>
+                </div>
+            </div>
+
+            <!-- Bewerbungsdetails -->
+            <div class="info-card">
+                <h4 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                    <i class="fas fa-file-alt text-blue-400"></i>
+                    Bewerbungsdetails
+                </h4>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-calendar mr-2"></i>Bewerbungsdatum</span>
+                    <span class="info-value">${data.datePostulation}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-info-circle mr-2"></i>Status</span>
+                    <span class="info-value">
+                        <span class="badge-dark ${statusClasses[data.statut] || 'badge-new'} px-3 py-1 rounded-full text-xs uppercase">
+                            ${data.statut}
+                        </span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Anschreiben -->
+            ${data.lettreMotivation ? `
+            <div class="info-card">
+                <h4 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                    <i class="fas fa-comment-dots text-blue-400"></i>
+                    Anschreiben
+                </h4>
+                <div class="text-gray-300 text-sm leading-relaxed bg-slate-900/50 p-4 rounded-lg whitespace-pre-line">
+                    ${data.lettreMotivation}
+                </div>
+            </div>
+            ` : ''}
+
+            <!-- Aktionen -->
+            <div class="flex gap-3 mt-6">
+                ${data.statut === 'envoyée' ? `
+                <button onclick="handleStatusUpdate(${data.id}, 'en cours')" 
+                        class="flex-1 btn bg-yellow-600 hover:bg-yellow-700 text-white">
+                    <i class="fas fa-clock mr-2"></i>In Bearbeitung setzen
+                </button>
+                ` : ''}
+                
+                ${['envoyée', 'en cours'].includes(data.statut) ? `
+                <button onclick="handleStatusUpdate(${data.id}, 'acceptée')" 
+                        class="flex-1 btn bg-green-600 hover:bg-green-700 text-white">
+                    <i class="fas fa-check mr-2"></i>Annehmen
+                </button>
+                <button onclick="handleStatusUpdate(${data.id}, 'rejetée')" 
+                        class="flex-1 btn bg-red-600 hover:bg-red-700 text-white">
+                    <i class="fas fa-times mr-2"></i>Ablehnen
+                </button>
+                ` : ''}
+                
+                <button onclick="closeModal()" 
+                        class="flex-1 btn bg-gray-600 hover:bg-gray-700 text-white">
+                    <i class="fas fa-times mr-2"></i>Schließen
+                </button>
+            </div>
+        `;
+        
+        // Modal anzeigen
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        
+        console.log('✅ Modal erfolgreich geöffnet');
+    }
+
+    // Funktion zum Verarbeiten der Statusaktualisierung
+    function handleStatusUpdate(candidatureId, newStatus) {
+        closeModal();
+        updateStatus(candidatureId, newStatus);
+    }
+
+    // Funktion zum Schließen des Modals
+    function closeModal() {
+        const modal = document.getElementById('candidatureModal');
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    // Event-Listener für den Schließen-Button
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+
+    // Modal schließen bei Klick außerhalb
+    document.getElementById('candidatureModal').addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeModal();
+        }
+    });
+
+    // Modal mit Escape-Taste schließen
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeModal();
+        }
+    });
+
+    // Event-Listener zu den "Details anzeigen"-Buttons hinzufügen
+    document.addEventListener('DOMContentLoaded', function() {
+        const viewButtons = document.querySelectorAll('.view-details-btn');
+        
+        viewButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                showCandidateDetails(this);
+            });
+        });
+        
+        console.log(`✅ ${viewButtons.length} "Details anzeigen"-Buttons initialisiert`);
+    });
+
+    function updateStatus(candidatureId, newStatus) {
+        if (confirm(`Status auf "${newStatus}" ändern?`)) {
+            // Vorläufig: einfache Weiterleitung
+            // Später durch AJAX-Anfrage ersetzen
+            window.location.href = "/admin/candidatures/" + candidatureId + "/status/" + newStatus;
+        }
+    }
+</script>
+{% endblock %}

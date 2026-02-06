@@ -1,0 +1,740 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Angebotsverwaltung{% endblock %}
+
+{% block styles %}
+      
+      <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+      <link href="https://cdn.jsdelivr.net/npm/daisyui@3.7.3/dist/full.css" rel="stylesheet" type="text/css" />
+     <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --info: #0ea5e9;
+            --border: #334155;
+        }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+        
+        /* Header dark */
+        .header-dark {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Navigation active */
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white !important;
+            border: none;
+        }
+        
+        /* Cards statistiques */
+        .stat-card-dark {
+            background: linear-gradient(145deg, #1e293b, #172033);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card-dark:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-primary);
+        }
+        
+        .stat-card-dark::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        }
+        
+        /* Dans le bloc styles, ajouter ou vérifier que ces styles existent */
+        .table-dark {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table-dark thead {
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .table-dark th {
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 1rem 1.5rem;
+        }
+
+        .table-dark td {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .table-dark tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.2s ease;
+        }
+
+        .table-dark tbody tr:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .badge-dark {
+            padding: 0 0.4rem;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: inline-block;
+        }
+
+        .badge-published {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-closed {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .badge-draft {
+            background: rgba(148, 163, 184, 0.2);
+            color: var(--text-secondary);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+        }
+        
+        /* Boutons */
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateX(-10px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateX(0); 
+            }
+        }
+        
+        .table-row {
+            animation: slideIn 0.3s ease-out both;
+        }
+        
+        /* Glass effect */
+        .glass-dark {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Avatar placeholder */
+        .avatar-placeholder {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.125rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-primary);
+            border-radius: 4px;
+        }
+        
+        /* Gradient border top */
+        .gradient-border-top {
+            height: 4px;
+            background: linear-gradient(90deg, 
+                var(--accent-primary), 
+                var(--accent-secondary),
+                var(--success)
+            );
+        }
+
+        /* Search container */
+        .search-container {
+            position: relative;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        /* Modal */
+        .modal-dark {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+        }
+
+        /* Animation pour les modals */
+        .modal-enter {
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+
+        .stat-card-offre {
+            background: linear-gradient(145deg, #1e293b, #172033);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card-offre:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: #3b82f6;
+        }
+
+        .stat-card-offre::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+        }
+
+        .stat-content-offre h3 {
+            font-size: 0.875rem;
+            color: #94a3b8;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-content-offre p {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        /* Icon colors pour les cartes */
+        .icon-blue {
+            color: #60a5fa;
+            background: rgba(59, 130, 246, 0.2);
+        }
+
+        .icon-green {
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .icon-purple {
+            color: #a78bfa;
+            background: rgba(139, 92, 246, 0.2);
+        }
+
+        .icon-yellow {
+            color: #fbbf24;
+            background: rgba(245, 158, 11, 0.2);
+        }
+
+        .icon-container {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+
+   <!-- Flash Messages -->
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+        <div class="fixed top-4 right-4" style="z-index: 9999 !important;">
+            <div class="w-fit alert alert-{{ type == 'success' ? 'success' : type == 'error' ? 'error' : 'info' }} shadow-lg">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-{{ type == 'success' ? 'check-circle' : type == 'error' ? 'exclamation-circle' : 'info-circle' }}"></i>
+                    <span>{{ message }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% endfor %}
+    <main class="min-h-screen bg-gradient-to-br from-gray-900 to-slate-900">
+        <div class="container mx-auto px-4 py-8">
+        <!-- Header mit Titel -->
+        <div class="mb-8 animate-fade-in-up">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6">
+                <div>
+                    <h1 class="text-3xl font-bold text-white mb-2">Stellenangebote Verwaltung</h1>
+                    <p class="text-gray-400">Erstellen, bearbeiten und verfolgen Sie die Leistung Ihrer Anzeigen</p>
+                </div>
+                <a href="{{ path('admin_offres_new') }}" class="btn bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:from-blue-700 hover:to-purple-700 flex items-center gap-2">
+                    <i class="fas fa-plus"></i> Neues Stellenangebot
+                </a>
+            </div>
+
+            <!-- Statistik Karten -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Aktive Stellen -->
+                <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.1s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-400 uppercase tracking-wider">Aktive Stellen</p>
+                            <h3 class="text-3xl font-bold text-white mt-2">{{ stats.active|default(0) }}</h3>
+                        </div>
+                        <div class="p-3 rounded-full bg-blue-900/30">
+                            <i class="fas fa-briefcase text-blue-400 text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-700">
+                        <p class="text-sm text-gray-400">In Veröffentlichung</p>
+                    </div>
+                </div>
+                
+                <!-- Bewerbungen -->
+                <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.2s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-400 uppercase tracking-wider">Bewerbungen</p>
+                            <h3 class="text-3xl font-bold text-white mt-2">{{ stats.totalCandidatures|default(0) }}</h3>
+                        </div>
+                        <div class="p-3 rounded-full bg-green-900/30">
+                            <i class="fas fa-users text-green-400 text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-700">
+                        <p class="text-sm text-gray-400">Insgesamt erhalten</p>
+                    </div>
+                </div>
+                
+                <!-- Gesamtansichten -->
+                <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.3s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-400 uppercase tracking-wider">Gesamtansichten</p>
+                            <h3 class="text-3xl font-bold text-white mt-2">{{ stats.totalVues|default(0) }}</h3>
+                        </div>
+                        <div class="p-3 rounded-full bg-purple-900/30">
+                            <i class="fas fa-eye text-purple-400 text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-700">
+                        <p class="text-sm text-gray-400">Ansichten</p>
+                    </div>
+                </div>
+                
+                <!-- Konversionsrate -->
+                <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.4s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-400 uppercase tracking-wider">Konversionsrate</p>
+                            <h3 class="text-3xl font-bold text-white mt-2">
+                                {% if stats.totalVues > 0 %}
+                                    {{ ((stats.totalCandidatures / stats.totalVues) * 100)|round(1) }}%
+                                {% else %}
+                                    0%
+                                {% endif %}
+                            </h3>
+                        </div>
+                        <div class="p-3 rounded-full bg-yellow-900/30">
+                            <i class="fas fa-chart-bar text-yellow-400 text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-700">
+                        <p class="text-sm text-gray-400">Bewerber/Ansichten</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Such- und Filterleiste -->
+            <form method="get" class="glass-dark rounded-2xl p-6 mb-6 border border-gray-700">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="flex-1">
+                        <div class="relative search-container">
+                            <i class="fas fa-search search-icon"></i>
+                            <input 
+                                type="search" 
+                                name="search"
+                                value="{{ search }}"
+                                placeholder="Nach Titel oder Referenz suchen..."
+                                class="input w-full pl-12 bg-gray-800 border-gray-700 text-white placeholder-gray-500 focus:border-blue-500"
+                            />
+                        </div>
+                    </div>
+                    <div class="flex gap-3 flex-wrap">
+                        <select name="status" class="select bg-gray-800 border-gray-700 text-white">
+                            <option value="all" {% if current_status == 'all' %}selected{% endif %}>Alle Status</option>
+                            <option value="publiée" {% if current_status == 'publiée' %}selected{% endif %}>Veröffentlicht</option>
+                            <option value="brouillon" {% if current_status == 'brouillon' %}selected{% endif %}>Entwurf</option>
+                            <option value="clôturée" {% if current_status == 'clôturée' %}selected{% endif %}>Geschlossen</option>
+                        </select>
+                        
+                        <select name="company" class="select bg-gray-800 border-gray-700 text-white">
+                            <option value="">Alle Unternehmen</option>
+                            {% for company in companies %}
+                            <option value="{{ company.id }}" {% if selected_company == company.id %}selected{% endif %}>{{ company.name }}</option>
+                            {% endfor %}
+                        </select>
+                        
+                        <button type="submit" class="btn bg-blue-600 text-white hover:bg-blue-700">
+                            <i class="fas fa-filter mr-2"></i>Filtern
+                        </button>
+                        
+                        {% if search or current_status != 'all' or selected_company %}
+                            <a href="{{ path('admin_offres_index') }}" class="btn bg-gray-700 text-white hover:bg-gray-600">
+                                <i class="fas fa-times mr-2"></i>Zurücksetzen
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+
+            <!-- Stellenangebote Tabelle -->
+            <div class="bg-gray-800 rounded-2xl shadow-xl border border-gray-700">
+                <div class="gradient-border-top"></div>
+                <div class="overflow-x-auto">
+                    <table class="table w-full table-dark">
+                        <thead>
+                            <tr>
+                                <th class="text-white">Angebotsdetails</th>
+                                <th class="text-white">Unternehmen</th>
+                                <th class="text-white">Status</th>
+                                <th class="text-white">Leistung</th>
+                                <th class="text-white">Daten</th>
+                                <th class="text-white text-end">Aktionen</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for offre in offres %}
+                                <tr class="hover:bg-gray-700/50 transition-all border-b border-gray-700 group table-row"
+                                    style="animation-delay: {{ loop.index * 0.05 }}s">
+                                    <td>
+                                        <div class="flex items-center gap-3">
+                                            <div class="contract-badge-offre w-10 h-10 flex items-center justify-center">
+                                                {{ offre.typeContrat|slice(0, 3) }}
+                                            </div>
+                                            <div>
+                                                <div class="font-bold text-white">{{ offre.titre }}</div>
+                                                <div class="text-sm text-gray-400">
+                                                    <span>{{ offre.reference }}</span>
+                                                    <span class="mx-2">•</span>
+                                                    <span><i class="fas fa-map-marker-alt mr-1"></i>{{ offre.lieu }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="text-sm">
+                                            <!-- CORRECTION: getCompanyName() fa tsy name -->
+                                            <div class="text-white">{{ offre.company.companyName }}</div>
+                                            <!-- CORRECTION: getSector() dia objet fa tsy string -->
+                                            <div class="text-xs text-gray-400">
+                                                {{ offre.company.sector ? offre.company.sector.name : 'Nicht angegeben' }}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if offre.statut == 'publiée' %}
+                                            <span class="badge-dark badge-published">Veröffentlicht</span>
+                                        {% elseif offre.statut == 'clôturée' %}
+                                            <span class="badge-dark badge-closed">Geschlossen</span>
+                                        {% else %}
+                                            <span class="badge-dark badge-draft">Entwurf</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="flex gap-4">
+                                            <div class="stat-item-offre text-xs">
+                                                <span class="stat-value-offre">
+                                                    <i class="fas fa-users text-blue-400"></i> {{ offre.candidatures is defined ? offre.candidatures|length : 0 }}
+                                                </span>
+                                                <span class="stat-label-offre">Bewerber</span>
+                                            </div>
+                                            <div class="stat-item-offre border-l border-gray-700 pl-4 text-xs">
+                                                <span class="stat-value-offre">
+                                                    <i class="fas fa-eye text-green-400"></i> {{ offre.vues|default(0) }}
+                                                </span><br>
+                                                <span class="stat-label-offre text-xs text-gray-400">Ansichten</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="space-y-1">
+                                            <div class="text-xs text-gray-300">
+                                                <!-- CORRECTION: getCreatedAt() fa tsy getDatePublication() -->
+                                                <i class="fas fa-calendar-alt mr-1 text-gray-500"></i>
+                                                Erstellt am {{ offre.createdAt|date('d/m/Y') }}
+                                            </div>
+                                            {% if offre.publishedAt %}
+                                            <div class="text-xs text-green-400">
+                                                <i class="fas fa-calendar-check mr-1 text-green-400 "></i>
+                                                Veröffentlicht am {{ offre.publishedAt|date('d/m/Y') }}
+                                            </div>
+                                            {% endif %}
+                                            {% if offre.expiresAt %}
+                                            <div class="text-xs text-red-400">
+                                                <!-- CORRECTION: getExpiresAt() fa tsy getDateCloture() -->
+                                                <i class="fas fa-calendar-alt mr-1 text-red-400"></i>
+                                                Läuft ab am {{ offre.expiresAt|date('d/m/Y') }}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                    <div class="flex justify-end gap-2">
+                                        <a href="{{ path('admin_offres_applications', {'id': offre.id}) }}" 
+                                        class="btn btn-sm btn-circle bg-blue-900/30 text-blue-400 hover:bg-blue-800 hover:text-white"
+                                        title="Bewerbungen ansehen">
+                                            <i class="fas fa-users"></i>
+                                        </a>
+                                        <a href="{{ path('admin_offres_edit', {'id': offre.id}) }}" 
+                                        class="btn btn-sm btn-circle bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white"
+                                        title="Bearbeiten">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        
+                                        {% if offre.statut == 'brouillon' %}
+                                        <form action="{{ path('admin_offres_publish', {'id': offre.id}) }}" method="POST" class="inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('publish' ~ offre.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-circle bg-green-900/30 text-green-400 hover:bg-green-800 hover:text-white"
+                                                    title="Veröffentlichen">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                        
+                                        {% if offre.statut == 'publiée' %}
+                                        <form action="{{ path('admin_offres_close', {'id': offre.id}) }}" method="POST" class="inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('close' ~ offre.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-circle bg-yellow-900/30 text-yellow-400 hover:bg-yellow-800 hover:text-white"
+                                                    title="Schließen">
+                                                <i class="fas fa-lock"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                        
+                                        <form action="{{ path('admin_offres_delete', {'id': offre.id}) }}" method="POST" class="inline"
+                                            onsubmit="return confirm('Dieses Stellenangebot löschen?')">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ offre.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-circle bg-red-900/30 text-red-400 hover:bg-red-800 hover:text-white"
+                                                    title="Löschen">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                    </td>
+                                </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-16">
+                                    <div class="inline-block p-8 rounded-full bg-gray-700 mb-6">
+                                        <i class="fas fa-briefcase text-5xl text-gray-500"></i>
+                                    </div>
+                                    <h3 class="text-xl font-semibold text-white mb-2">Keine Stellenangebote gefunden</h3>
+                                    <p class="text-gray-400 mb-6">Beginnen Sie mit der Erstellung eines neuen Stellenangebots</p>
+                                    <a href="{{ path('admin_offres_new') }}" class="btn bg-gray-700 text-white hover:bg-gray-600">
+                                        <i class="fas fa-plus mr-2"></i>Stellenangebot erstellen
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if pagination.getTotalItemCount > 0 %}
+                <div class="border-t border-gray-700 px-4 py-3">
+                    <div class="flex items-center justify-between">
+                        <div class="text-sm text-gray-400">
+                            Zeige 
+                            <span class="font-bold text-white">{{ pagination.getItemNumberPerPage * (pagination.getCurrentPageNumber - 1) + 1 }}</span>
+                            bis 
+                            <span class="font-bold text-white">{{ min(pagination.getItemNumberPerPage * pagination.getCurrentPageNumber, pagination.getTotalItemCount) }}</span>
+                            von 
+                            <span class="font-bold text-white">{{ pagination.getTotalItemCount }}</span>
+                            Einträgen
+                            (Seite {{ pagination.getCurrentPageNumber }} von {{ pagination.getPageCount }})
+                        </div>
+                        <div class="flex gap-2">
+                            {# Vorherige Seite #}
+                            {% if pagination.getCurrentPageNumber > 1 %}
+                                <a href="{{ path('admin_offres_index', {page: pagination.getCurrentPageNumber - 1, search: search, status: current_status}) }}" 
+                                class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            {% else %}
+                                <button class="btn btn-sm bg-gray-800 text-gray-500 cursor-not-allowed" disabled>
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                            {% endif %}
+                            
+                            {# Seitenzahlen #}
+                            {% set startPage = max(1, pagination.getCurrentPageNumber - 2) %}
+                            {% set endPage = min(pagination.getPageCount, pagination.getCurrentPageNumber + 2) %}
+                            
+                            {% if startPage > 1 %}
+                                <a href="{{ path('admin_offres_index', {page: 1, search: search, status: current_status}) }}" 
+                                class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">1</a>
+                                {% if startPage > 2 %}
+                                    <span class="flex items-center px-2 text-gray-500">...</span>
+                                {% endif %}
+                            {% endif %}
+                            
+                            {% for page in startPage..endPage %}
+                                {% if page == pagination.getCurrentPageNumber %}
+                                    <button class="btn btn-sm bg-blue-600 text-white">{{ page }}</button>
+                                {% else %}
+                                    <a href="{{ path('admin_offres_index', {page: page, search: search, status: current_status}) }}" 
+                                    class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">{{ page }}</a>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if endPage < pagination.getPageCount %}
+                                {% if endPage < pagination.getPageCount - 1 %}
+                                    <span class="flex items-center px-2 text-gray-500">...</span>
+                                {% endif %}
+                                <a href="{{ path('admin_offres_index', {page: pagination.getPageCount, search: search, status: current_status}) }}" 
+                                class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">{{ pagination.getPageCount }}</a>
+                            {% endif %}
+
+                            {# Nächste Seite #}
+                            {% if pagination.getCurrentPageNumber < pagination.getPageCount %}
+                                <a href="{{ path('admin_offres_index', {page: pagination.getCurrentPageNumber + 1, search: search, status: current_status}) }}" 
+                                class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            {% else %}
+                                <button class="btn btn-sm bg-gray-800 text-gray-500 cursor-not-allowed" disabled>
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+        </div>
+        </div>
+    </main>
+    <script>
+        function toggleDropdown(button) {
+            const dropdown = button.closest('.dropdown');
+            const allDropdowns = document.querySelectorAll('.dropdown');
+            
+            // Alle anderen Dropdowns schließen
+            allDropdowns.forEach(d => {
+                if (d !== dropdown) {
+                    d.classList.remove('active');
+                }
+            });
+            
+            // Aktuelles Dropdown umschalten
+            dropdown.classList.toggle('active');
+        }
+
+        // Dropdowns schließen, wenn außerhalb geklickt wird
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.dropdown')) {
+                document.querySelectorAll('.dropdown').forEach(d => {
+                    d.classList.remove('active');
+                });
+            }
+        });
+    </script>
+{% endblock %}

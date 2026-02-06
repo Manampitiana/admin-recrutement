@@ -1,0 +1,729 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inhalt, Rechtliche und Compliance{% endblock %}
+
+{% block styles %}
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@3.7.3/dist/full.css" rel="stylesheet" type="text/css" />
+    
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --info: #0ea5e9;
+            --border: #334155;
+        }
+        
+        /* Mode sombre par défaut */
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+        
+        /* Classes spécifiques pour cette page */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card-dark {
+            background: linear-gradient(145deg, #1e293b, #172033);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .stat-card-dark:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-primary);
+        }
+        
+        .stat-card-dark::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        }
+        
+        .stat-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .stat-icon.success { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .stat-icon.warning { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .stat-icon.info { background: rgba(14, 165, 233, 0.2); color: var(--info); }
+        .stat-icon.secondary { background: rgba(139, 92, 246, 0.2); color: var(--accent-secondary); }
+        
+        .stat-content h3 {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .stat-content p {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .tabs-dark {
+            background: linear-gradient(145deg, #1e293b, #172033);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.5rem;
+            display: inline-flex;
+            gap: 0.25rem;
+            margin-bottom: 2rem;
+        }
+        
+        .tab-dark {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+        }
+        
+        .tab-dark:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .tab-dark.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+        
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .card-dark {
+            background: linear-gradient(145deg, #1e293b, #172033);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        /* Header dark */
+        .header-dark {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        /* Navigation active */
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white !important;
+            border: none;
+        }
+        
+        .card-header-dark {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-header-dark h3 {
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-primary);
+        }
+        
+        .badge-dark {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        th {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        td {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+        
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        
+        .info-box-dark {
+            background: rgba(14, 165, 233, 0.1);
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .info-box-dark i {
+            color: var(--info);
+            font-size: 1.25rem;
+            margin-top: 0.25rem;
+        }
+        
+        .placeholder-dark {
+            text-align: center;
+            padding: 3rem;
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .card-body-dark {
+            padding: 1.5rem;
+        }
+        
+        .card-title-dark {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .card-title-dark.error { color: var(--error); }
+        .card-title-dark.primary { color: var(--accent-primary); }
+        
+        .input-dark {
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            color: var(--text-primary);
+        }
+        
+        .input-dark::placeholder {
+            color: var(--text-secondary);
+        }
+        
+        .btn-block {
+            width: 100%;
+            margin-top: 0.75rem;
+        }
+        
+        .btn-error {
+            background: linear-gradient(135deg, var(--error), #ef4444);
+            color: white;
+            border: none;
+        }
+        
+        .btn-error:hover {
+            opacity: 0.9;
+        }
+        
+        .text-sm {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Styles responsives supplémentaires */
+        @media (max-width: 640px) {
+            .card-header-dark {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .card-header-dark h3 {
+                font-size: 1.25rem;
+            }
+            
+            .mobile-card {
+                border: 1px solid #334155;
+                background: linear-gradient(145deg, #1e293b, #172033);
+            }
+        }
+
+        @media (max-width: 768px) {
+            table {
+                display: none; /* Cachez le tableau sur mobile si vous utilisez la version mobile */
+            }
+            
+            .mobile-card {
+                display: block; /* Affichez les cartes mobiles */
+            }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-card {
+                display: none; /* Cachez les cartes mobiles sur desktop */
+            }
+        }
+
+        /* Classes utilitaires */
+        .-mx-4 {
+            margin-left: -1rem;
+            margin-right: -1rem;
+        }
+
+        @media (min-width: 768px) {
+            .-mx-4 {
+                margin-left: 0;
+                margin-right: 0;
+            }
+        }
+
+        .whitespace-nowrap {
+            white-space: nowrap;
+        }
+
+        /* Amélioration des boutons pour mobile */
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        @media (max-width: 480px) {
+            .btn-sm {
+                padding: 0.5rem;
+                min-height: 2.5rem;
+            }
+            
+            .btn-sm i {
+                margin-right: 0.25rem;
+            }
+        }
+
+        /* Amélioration de la lisibilité sur mobile */
+        .text-xs {
+            font-size: 0.75rem;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        @media (min-width: 768px) {
+            .text-xs {
+                font-size: 0.75rem;
+            }
+            
+            .text-sm {
+                font-size: 0.875rem;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+  <!-- Flash Messages -->
+{% for type, messages in app.flashes %}
+    {% for message in messages %}
+    <div class="fixed top-4 right-4" style="z-index: 9999 !important;">
+        <div class="w-fit alert alert-{{ type == 'success' ? 'success' : type == 'error' ? 'error' : 'info' }} shadow-lg">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-{{ type == 'success' ? 'check-circle' : type == 'error' ? 'exclamation-circle' : 'info-circle' }}"></i>
+                <span>{{ message }}</span>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% endfor %}
+<main class="min-h-screen bg-gradient-to-br from-gray-900 to-slate-900">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Welcome Banner -->
+        <div class="mb-8 animate-fade-in-up">
+            <div class="glass-dark rounded-2xl p-6 border border-gray-700">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div>
+                        <h1 class="text-3xl font-bold text-white mb-2">{{ page_title }}</h1>
+                        <p class="text-gray-400">Verwalten Sie Ihre rechtlichen Dokumente und DSGVO-Verpflichtungen</p>
+                    </div>
+                    <div class="mt-4 md:mt-0">
+                        <a href="{{ path('public_legal_consent_export') }}" class="btn btn-primary mr-2">
+                            <i class="fas fa-file-export"></i> Compliance-Bericht
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques principales -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.1s">
+                <div class="stat-icon success">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Zustimmungen</h3>
+                    <p>{{ stats.total_consents|number_format(0, ',', '.') }}</p>
+                </div>
+            </div>
+
+            <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.2s">
+                <div class="stat-icon warning">
+                    <i class="fas fa-user-secret"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>DSGVO-Anfragen</h3>
+                    <p>{{ stats.gdpr_requests }}</p>
+                </div>
+            </div>
+
+            <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.3s">
+                <div class="stat-icon info">
+                    <i class="fas fa-globe"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Sprachen</h3>
+                    <p>{{ stats.languages }}</p>
+                </div>
+            </div>
+
+            <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.4s">
+                <div class="stat-icon secondary">
+                    <i class="fas fa-history"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Letztes Update</h3>
+                    <p>{{ stats.last_update }}</p>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Tabs -->
+        <div class="tabs-dark flex flex-wrap">
+            <button class="tab-dark active" onclick="showTab('documents')">
+                <i class="fas fa-gavel"></i> Rechtliche Dokumente
+            </button>
+            <button class="tab-dark" onclick="showTab('consent')">
+                <i class="fas fa-history"></i> Zustimmungsprotokoll
+            </button>
+            <button class="tab-dark" onclick="showTab('privacy')">
+                <i class="fas fa-shield-alt"></i> Recht auf Vergessen & Export
+            </button>
+        </div>
+
+        <!-- Documents Section -->
+        <div id="documents" class="content-section active">
+            <div class="card-dark">
+                <div class="card-header-dark">
+                    <h3 class="text-lg md:text-xl">Bearbeitung mehrsprachiger Inhalte</h3>
+                    <div class="flex items-center gap-4 flex-wrap">
+                        <span class="badge-dark text-xs md:text-sm">Verwaltung {{ stats.languages }} aktiv</span>
+                        <a href="{{ path('admin_legal_new') }}"
+                        class="btn btn-sm btn-primary flex items-center gap-2">
+                            <i class="fas fa-plus"></i>
+                            Neues Dokument
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto -mx-4 md:mx-0">
+                    <table class="min-w-full divide-y divide-gray-700">
+                        <thead class="bg-gray-800/50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider whitespace-nowrap">Dokument</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider whitespace-nowrap">Version</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider whitespace-nowrap">Letzte Änderung</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider whitespace-nowrap text-right md:text-right">Aktionen</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-700">
+                            {% for doc in documents %}
+                            <tr class="hover:bg-gray-800/30 transition-colors">
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <div>
+                                        <strong class="text-white text-sm md:text-base">{{ doc.name }}</strong>
+                                        <div class="text-xs text-gray-400 md:hidden mt-1">{{ doc.description }}</div>
+                                        <!-- Afficher les langues actuelles -->
+                                        <div class="flex gap-1 mt-1">
+                                            {% for lang in doc.languages %}
+                                            <span class="badge badge-xs bg-blue-900/30 border-blue-700 text-blue-300">
+                                                {{ lang|upper }}
+                                            </span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <div class="text-sm font-semibold text-gray-100">{{ doc.version }}</div>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <div class="text-sm text-gray-300">{{ doc.last_modified }}</div>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <div class="flex flex-col sm:flex-row gap-2 justify-end md:justify-end">
+                                        {# Bouton Übersetzen - Nouvelle logique #}
+                                        {% if doc.can_translate %}
+                                            <a href="{{ path('admin_legal_translate', {'type': doc.type}) }}" 
+                                            class="btn btn-sm w-full sm:w-auto flex items-center justify-center gap-2 text-xs group relative"
+                                            title="Ajouter une traduction : {{ doc.missing_languages|join(', ')|upper }}">
+                                                <i class="fas fa-globe text-xs"></i>
+                                                <span class="hidden xs:inline">Übersetzen</span>
+                                                
+                                                <!-- Tooltip pour les langues manquantes -->
+                                                <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block z-10">
+                                                    <div class="bg-gray-900 text-white text-xs rounded py-1 px-2 whitespace-nowrap shadow-lg border border-gray-700">
+                                                        <div class="font-semibold mb-1">Traduire en:</div>
+                                                        <div class="flex gap-1">
+                                                            {% for lang in doc.missing_languages %}
+                                                            <span class="badge badge-xs bg-green-900/30 border-green-700 text-green-300">
+                                                                {{ lang|upper }}
+                                                            </span>
+                                                            {% endfor %}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        {% endif %}
+                                        
+                                        {# Bouton Bearbeiten #}
+                                        {% if doc.id %}
+                                        <a href="{{ path('admin_legal_edit', {id: doc.id}) }}" 
+                                        class="btn btn-sm btn-primary w-full sm:w-auto flex items-center justify-center gap-2 text-xs">
+                                            <i class="fas fa-edit text-xs"></i>
+                                            <span class="hidden xs:inline">Bearbeiten</span>
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+                    {% for doc in documents %}
+                    <div class="mobile-card p-4 mb-4 rounded-lg border border-gray-700">
+                        <h3 class="text-white font-bold">{{ doc.name }}</h3>
+                        <p class="text-gray-400 text-sm">{{ doc.description }}</p>
+                        <div class="flex gap-2 mt-2">
+                            <a href="{{ path('admin_legal_edit', {id: doc.id}) }}" 
+                            class="btn btn-sm btn-primary flex items-center gap-2">
+                                <i class="fas fa-edit"></i> Bearbeiten
+                            </a>
+                            {% if doc.has_translations %}
+                            <a href="{{ path('admin_legal_index') }}" 
+                            class="btn btn-sm flex items-center gap-2">
+                                <i class="fas fa-globe"></i> Übersetzen
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+        </div>
+
+        <!-- Consent Journal Section -->
+        <div id="consent" class="content-section">
+            <div class="card-dark">
+                <div class="card-body-dark">
+                    <div class="info-box-dark">
+                        <i class="fas fa-history"></i>
+                        <div>
+                            <h4 style="font-weight: 700; margin-bottom: 0.25rem; color: var(--text-primary);">
+                                Protokollierung der Zustimmungen
+                            </h4>
+                            <p class="text-sm">
+                                Vollständige Nachverfolgung der Cookie- und Datenschutzrichtlinien-Akzeptanz durch Benutzer.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mb-4">
+                        <p class="text-gray-400 mb-4">
+                            <i class="fas fa-database mr-2"></i>
+                            Insgesamt <strong>{{ stats.total_consents }}</strong> registrierte Zustimmungen
+                        </p>
+                        <a href="{{ path('public_legal_consent_export') }}" 
+                           class="btn btn-primary">
+                            <i class="fas fa-download mr-2"></i>
+                            Protokolle herunterladen (.csv)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Privacy Actions Section -->
+        <div id="privacy" class="content-section">
+            <div class="grid-2">
+                <!-- Droit à l'oubli -->
+                <div class="card-dark">
+                    <div class="card-body-dark">
+                        <h3 class="card-title-dark error">
+                            <i class="fas fa-trash-alt"></i> Recht auf Vergessenwerden
+                        </h3>
+                        <p class="text-sm">
+                            Anonymisieren oder löschen Sie auf Anfrage die Daten eines Benutzers endgültig.
+                        </p>
+                        
+                        <form method="post" action="{{ path('public_legal_anonymize') }}" 
+                              onsubmit="return confirm('⚠️ WARNUNG: Diese Aktion ist IRREVERSIBEL!\n\nAlle persönlichen Daten des Benutzers werden dauerhaft anonymisiert.\n\nMöchten Sie fortfahren?');">
+                            
+                            <input type="hidden" name="_token" value="{{ csrf_token('anonymize_user') }}">
+                            
+                            <input type="text" 
+                                   name="user_identifier"
+                                   class="input-dark" 
+                                   placeholder="Benutzer-ID oder E-Mail"
+                                   required>
+                            
+                            <button type="submit" class="btn btn-error btn-block">
+                                <i class="fas fa-user-slash mr-2"></i>
+                                Anonymisierung starten
+                            </button>
+                        </form>
+                        
+                        <div class="text-xs text-gray-500 mt-3">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Konform mit Art. 17 DSGVO (Recht auf Löschung)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export données -->
+                <div class="card-dark">
+                    <div class="card-body-dark">
+                        <h3 class="card-title-dark primary">
+                            <i class="fas fa-file-export"></i> Datenexport (Art. 20 DSGVO)
+                        </h3>
+                        <p class="text-sm">
+                            Generieren Sie ein vollständiges Archiv der Daten eines Benutzers im JSON-Format.
+                        </p>
+                        
+                        <form method="post" action="{{ path('public_legal_export') }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('export_user') }}">
+                            
+                            <input type="text" 
+                                   name="user_identifier"
+                                   class="input-dark" 
+                                   placeholder="Benutzer-ID oder E-Mail"
+                                   required>
+                            
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fas fa-download mr-2"></i>
+                                Rechtlichen Export generieren
+                            </button>
+                        </form>
+                        
+                        <div class="text-xs text-gray-500 mt-3">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Konform mit Art. 20 DSGVO (Datenübertragbarkeit)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    function showTab(tabName) {
+        // Hide all sections
+        const sections = document.querySelectorAll('.content-section');
+        sections.forEach(section => section.classList.remove('active'));
+        
+        // Remove active class from all tabs
+        const tabs = document.querySelectorAll('.tab-dark');
+        tabs.forEach(tab => tab.classList.remove('active'));
+        
+        // Show selected section
+        document.getElementById(tabName).classList.add('active');
+        
+        // Add active class to clicked tab
+        event.currentTarget.classList.add('active');
+    }
+</script>
+{% endblock %}

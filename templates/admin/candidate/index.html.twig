@@ -1,0 +1,983 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Kandidaten-Datenbank - VIETALL{% endblock %}
+
+{% block styles %}
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@3.7.3/dist/full.css" rel="stylesheet" type="text/css" />
+    
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --info: #0ea5e9;
+            --border: #334155;
+        }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+        
+        /* Modal custom styles */
+        .candidate-modal-container {
+            height: 90vh;
+            max-height: 90vh;
+            width: 100%;
+            max-width: 42rem;
+            display: flex;
+            flex-direction: column;
+            background-color: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+        }
+
+        .candidate-modal-header {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .candidate-modal-content {
+            flex: 1 1 0%;
+            min-height: 0;
+            overflow-y: auto;
+            margin-bottom: 1.5rem;
+            padding-right: 0.5rem;
+        }
+
+        .candidate-modal-footer {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #374151;
+        }
+
+        /* Scrollbar custom */
+        .candidate-modal-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .candidate-modal-content::-webkit-scrollbar-track {
+            background: #1f2937;
+            border-radius: 3px;
+        }
+
+        .candidate-modal-content::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 3px;
+        }
+
+        .candidate-modal-content::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+
+        .candidate-modal-content {
+            scrollbar-width: thin;
+            scrollbar-color: #4b5563 #1f2937;
+        }
+        
+        /* Header dark */
+        .header-dark {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Navigation active */
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white !important;
+            border: none;
+        }
+        
+        /* Cards statistiques */
+        .stat-card-dark {
+            background: linear-gradient(145deg, #1e293b, #172033);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card-dark:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-primary);
+        }
+        
+        .stat-card-dark::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        }
+        
+        /* Table */
+        .table-dark {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .table-dark thead {
+            background: rgba(30, 41, 59, 0.8);
+        }
+        
+        .table-dark th {
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+        
+        .table-dark tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.2s ease;
+        }
+        
+        .table-dark tbody tr:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        /* Badges */
+        .badge-dark {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .badge-dark.success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .badge-dark.warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        .badge-dark.ghost {
+            background: rgba(148, 163, 184, 0.2);
+            color: var(--text-secondary);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+        }
+        
+        .badge-dark.outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+        
+        /* Boutons */
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateX(-10px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateX(0); 
+            }
+        }
+        
+        .table-row {
+            animation: slideIn 0.3s ease-out both;
+        }
+        
+        /* Glass effect */
+        .glass-dark {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Avatar placeholder */
+        .avatar-placeholder {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.125rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-primary);
+            border-radius: 4px;
+        }
+        
+        /* Gradient border top */
+        .gradient-border-top {
+            height: 4px;
+            background: linear-gradient(90deg, 
+                var(--accent-primary), 
+                var(--accent-secondary),
+                var(--success)
+            );
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <!-- Flash Messages -->
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+        <div class="fixed top-4 right-4" style="z-index: 9999 !important;">
+            <div class="w-fit alert alert-{{ type == 'success' ? 'success' : type == 'error' ? 'error' : 'info' }} shadow-lg">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-{{ type == 'success' ? 'check-circle' : type == 'error' ? 'exclamation-circle' : 'info-circle' }}"></i>
+                    <span>{{ message }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% endfor %}
+
+   <!-- Modal für Kandidatendetails -->
+    <div id="candidate-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+        <div class="candidate-modal-container">
+            <!-- Header -->
+            <div class="candidate-modal-header">
+                <h3 class="text-xl font-bold text-white" id="modal-candidate-name">Kandidatendetails</h3>
+                <button id="close-candidate-modal" class="btn btn-ghost btn-sm text-white hover:bg-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <!-- Content -->
+            <div id="modal-content" class="candidate-modal-content">
+                <!-- Inhalt wird durch JavaScript gefüllt -->
+            </div>
+            
+            <!-- Footer -->
+            <div class="candidate-modal-footer">
+                <button id="contact-candidate-btn" class="btn bg-blue-600 text-white hover:bg-blue-700">
+                    <i class="fas fa-envelope mr-2"></i>
+                    Kontaktieren
+                </button>
+                <button onclick="hideCandidateModal()" class="btn bg-gray-700 text-white hover:bg-gray-600">
+                    Schließen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hauptinhalt -->
+    <main class="min-h-screen bg-gradient-to-br from-gray-900 to-slate-900">
+        <div class="container mx-auto px-4 py-8">
+            <!-- Header mit Titel -->
+            <div class="mb-8 animate-fade-in-up">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6">
+                    <div>
+                        <h1 class="text-3xl font-bold text-white mb-2">Kandidaten-Datenbank</h1>
+                        <p class="text-gray-400">Verwalten Sie verfügbare Talente in Ihrem Netzwerk</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <a href="{{ path('admin_candidate_export') }}" class="btn glass-dark text-white border border-gray-700 hover:bg-gray-800 flex items-center gap-2">
+                            <i class="fas fa-file-export"></i>
+                            CSV exportieren
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistiken -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.1s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-400 uppercase tracking-wider">Gesamt Kandidaten</p>
+                            <h3 class="text-3xl font-bold text-white mt-2">{{ stats.total }}</h3>
+                        </div>
+                        <div class="p-3 rounded-full bg-blue-900/30">
+                            <i class="fas fa-users text-blue-400 text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-700">
+                        <p class="text-sm text-gray-400">Davon {{ stats.validated }} validiert</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.2s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-400 uppercase tracking-wider">Ausstehend</p>
+                            <h3 class="text-3xl font-bold text-white mt-2">{{ stats.pending }}</h3>
+                        </div>
+                        <div class="p-3 rounded-full bg-yellow-900/30">
+                            <i class="fas fa-clock text-yellow-400 text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-700">
+                        <p class="text-sm text-gray-400">Validierung erforderlich</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.3s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-400 uppercase tracking-wider">Validiert</p>
+                            <h3 class="text-3xl font-bold text-white mt-2">{{ stats.validated }}</h3>
+                        </div>
+                        <div class="p-3 rounded-full bg-green-900/30">
+                            <i class="fas fa-check-circle text-green-400 text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-700">
+                        <p class="text-sm text-gray-400">Sichtbar für Unternehmen</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card-dark animate-fade-in-up" style="animation-delay: 0.4s">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-400 uppercase tracking-wider">Abgelehnt</p>
+                            <h3 class="text-3xl font-bold text-white mt-2">{{ stats.rejected }}</h3>
+                        </div>
+                        <div class="p-3 rounded-full bg-red-900/30">
+                            <i class="fas fa-times-circle text-red-400 text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-700">
+                        <p class="text-sm text-gray-400">Nicht sichtbar</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Such- und Filterleiste -->
+            <form method="get" class="glass-dark rounded-2xl p-6 mb-6 border border-gray-700">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="flex-1">
+                        <div class="relative">
+                            <i class="fas fa-search absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            <input 
+                                type="search" 
+                                name="search"
+                                value="{{ search }}"
+                                placeholder="Nach Name, E-Mail suchen..."
+                                class="input w-full pl-12 bg-gray-800 border-gray-700 text-white placeholder-gray-500 focus:border-blue-500"
+                            />
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <select name="status" class="select bg-gray-800 border-gray-700 text-white">
+                            <option value="all" {% if current_status == 'all' %}selected{% endif %}>Alle Status</option>
+                            <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>Ausstehend</option>
+                            <option value="validated" {% if current_status == 'validated' %}selected{% endif %}>Validiert</option>
+                            <option value="rejected" {% if current_status == 'rejected' %}selected{% endif %}>Abgelehnt</option>
+                        </select>
+                        <button type="submit" class="btn bg-blue-600 text-white hover:bg-blue-700">
+                            <i class="fas fa-filter mr-2"></i>Filtern
+                        </button>
+                        {% if search or current_status != 'all' %}
+                        <a href="{{ path('admin_candidate_index') }}" class="btn bg-gray-700 text-white hover:bg-gray-600">
+                            <i class="fas fa-times mr-2"></i>Zurücksetzen
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+
+            <!-- Kandidatentabelle -->
+            <div class="bg-gray-800 rounded-2xl shadow-xl border border-gray-700">
+                <div class="gradient-border-top"></div>
+                <div class="overflow-x-auto">
+                    <table class="table w-full table-dark">
+                        <thead>
+                            <tr>
+                                <th class="text-white">Kandidat</th>
+                                <th class="text-white">Informationen</th>
+                                <th class="text-white">Status</th>
+                                <th class="text-white">Registrierung</th>
+                                <th class="text-white text-right">Aktionen</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for candidate in candidates %}
+                            <tr class="hover:bg-gray-700/50 transition-all border-b border-gray-700 group table-row"
+                                style="animation-delay: {{ loop.index * 0.05 }}s">
+                                <td>
+                                    <div class="flex items-center gap-3">
+                                        <div class="avatar-placeholder">
+                                            {{ candidate.firstName|first|upper }}{{ candidate.lastName|first|upper }}
+                                        </div>
+                                        <div>
+                                            <div class="font-bold text-white">{{ candidate.firstName }} {{ candidate.lastName }}</div>
+                                            <div class="text-sm text-gray-400">{{ candidate.email }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="text-sm">
+                                        <div class="text-white">
+                                            {% if candidate.professionalPreference %}
+                                                {{ candidate.professionalPreference.searchType|default('Nicht angegeben') }}
+                                            {% else %}
+                                                Nicht angegeben
+                                            {% endif %}
+                                        </div>
+                                        <div class="text-gray-400">
+                                            {% if candidate.qualifications %}
+                                                {{ candidate.qualifications.educationLevel|default('') }}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% set statusClass = {
+                                        'pending': 'badge-dark warning',
+                                        'validated': 'badge-dark success',
+                                        'rejected': 'badge-dark ghost',
+                                        'incomplete': 'badge-dark outline'
+                                    }[candidate.status] %}
+                                    
+                                    {% set statusText = {
+                                        'pending': 'Ausstehend',
+                                        'validated': 'Validiert',
+                                        'rejected': 'Abgelehnt',
+                                        'incomplete': 'Unvollständig'
+                                    }[candidate.status] %}
+                                    
+                                    <span class="badge-dark {{ statusClass }}">
+                                        {{ statusText }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="text-sm">
+                                        <div class="text-white">{{ candidate.createdAt|date('d/m/Y') }}</div>
+                                        <div class="text-gray-400">{{ candidate.createdAt|date('H:i') }}</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="flex justify-end gap-2">
+                                        {# Details ansehen #}
+                                        <button type="button" 
+                                                onclick="openCandidateModal({{ candidate.id }})"
+                                                class="btn btn-sm btn-circle bg-blue-900/30 text-blue-400 hover:bg-blue-800 hover:text-white"
+                                                title="Details anzeigen">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        
+                                        {% if candidate.status == 'pending' %}
+                                        {# Validieren #}
+                                        <form method="post" 
+                                              action="{{ path('admin_candidate_validate', {id: candidate.id}) }}" 
+                                              style="display: inline;"
+                                              onsubmit="return confirm('Diesen Kandidaten validieren?')">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('validate' ~ candidate.id) }}">
+                                            <button type="submit" 
+                                                    class="btn btn-sm btn-circle bg-green-900/30 text-green-400 hover:bg-green-800 hover:text-white"
+                                                    title="Validieren">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </form>
+                                        
+                                        {# Ablehnen #}
+                                        <form method="post" 
+                                              action="{{ path('admin_candidate_reject', {id: candidate.id}) }}" 
+                                              style="display: inline;"
+                                              onsubmit="return confirm('Diesen Kandidaten ablehnen?')">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('reject' ~ candidate.id) }}">
+                                            <button type="submit" 
+                                                    class="btn btn-sm btn-circle bg-red-900/30 text-red-400 hover:bg-red-800 hover:text-white"
+                                                    title="Ablehnen">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                        
+                                        {# Kontaktieren #}
+                                        {% if candidate.email %}
+                                            <!-- Button zum Öffnen des Modals -->
+                                            <button onclick="document.getElementById('modal_{{ candidate.id }}').showModal()"
+                                                    class="btn btn-sm btn-circle bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white">
+                                                <i class="fas fa-envelope"></i>
+                                            </button>
+                                            
+                                            <!-- Modal -->
+                                            <dialog id="modal_{{ candidate.id }}" class="modal modal-bottom sm:modal-middle">
+                                                <div class="modal-box bg-gray-800 border border-gray-700">
+                                                    <h3 class="font-bold text-lg text-white mb-4">{{ candidate.firstName }} kontaktieren</h3>
+                                                    <div class="flex flex-col gap-2">
+                                                        <a href="mailto:{{ candidate.email }}?subject=Kontakt%20VIETALL"
+                                                        class="btn bg-gray-700 text-white hover:bg-gray-600 justify-start">
+                                                            <i class="fas fa-desktop mr-2"></i>
+                                                            Standard-Mail-Client
+                                                        </a>
+                                                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to={{ candidate.email|url_encode }}&su={{ 'Kontakt VIETALL'|url_encode }}"
+                                                        target="_blank"
+                                                        class="btn btn-accent text-white hover:bg-blue-700 justify-start">
+                                                            <i class="fab fa-google mr-2"></i>
+                                                            Mit Gmail öffnen
+                                                        </a>
+                                                        <a href="https://outlook.live.com/mail/0/deeplink/compose?to={{ candidate.email|url_encode }}&subject={{ 'Kontakt VIETALL'|url_encode }}"
+                                                        target="_blank"
+                                                        class="btn bg-primary text-white hover:bg-blue-900 justify-start">
+                                                            <i class="fab fa-microsoft mr-2"></i>
+                                                            Mit Outlook öffnen
+                                                        </a>
+                                                    </div>
+                                                    <div class="modal-action">
+                                                        <form method="dialog">
+                                                            <button class="btn btn-sm btn-ghost text-gray-400">Schließen</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                <form method="dialog" class="modal-backdrop">
+                                                    <button>Schließen</button>
+                                                </form>
+                                            </dialog>
+                                        {% endif %}
+
+                                         <!-- LÖSCHEN/ANONYMISIEREN Button -->
+                                        <form method="POST" 
+                                            action="{{ path('admin_candidate_delete', {'id': candidate.id}) }}"
+                                            class="inline"
+                                            onsubmit="return confirm('⚠️ Kandidaten anonymisieren (löschen)?\\n\\nDiese Aktion ist unwiderruflich und anonymisiert alle persönlichen Daten.\\nDer Kandidat wird nicht mehr in den Listen sichtbar sein.\\n\\nAnonymisierung bestätigen?')">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ candidate.id) }}">
+                                            <button type="submit" 
+                                                    class="btn btn-sm btn-circle bg-red-900/30 text-red-400 hover:bg-red-800 hover:text-white"
+                                                    title="Anonymisieren (löschen)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-16">
+                                    <div class="inline-block p-8 rounded-full bg-gray-700 mb-6">
+                                        <i class="fas fa-user-slash text-5xl text-gray-500"></i>
+                                    </div>
+                                    <h3 class="text-xl font-semibold text-white mb-2">Keine Kandidaten gefunden</h3>
+                                    <p class="text-gray-400 mb-6">Versuchen Sie, Ihre Suchkriterien zu ändern</p>
+                                    <a href="{{ path('admin_candidate_index') }}" class="btn bg-gray-700 text-white hover:bg-gray-600">
+                                        <i class="fas fa-redo mr-2"></i>Zurücksetzen
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {# Pagination #}
+
+                {% if pagination.getTotalItemCount > 0 %}
+                <div class="border-t border-gray-700 px-4 py-3">
+                    <div class="flex items-center justify-between">
+                        <div class="text-sm text-gray-400">
+                            Zeige 
+                            <span class="font-bold text-white">{{ pagination.getItemNumberPerPage * (pagination.getCurrentPageNumber - 1) + 1 }}</span>
+                            bis 
+                            <span class="font-bold text-white">{{ min(pagination.getItemNumberPerPage * pagination.getCurrentPageNumber, pagination.getTotalItemCount) }}</span>
+                            von 
+                            <span class="font-bold text-white">{{ pagination.getTotalItemCount }}</span>
+                            Einträgen
+                            (Seite {{ pagination.getCurrentPageNumber }} von {{ pagination.getPageCount }})
+                        </div>
+                        <div class="flex gap-2">
+                            {# Vorherige Seite #}
+                            {% if pagination.getCurrentPageNumber > 1 %}
+                                <a href="{{ path('admin_candidate_index', {page: pagination.getCurrentPageNumber - 1, search: search, status: current_status}) }}" 
+                                class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            {% else %}
+                                <button class="btn btn-sm bg-gray-800 text-gray-500 cursor-not-allowed" disabled>
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                            {% endif %}
+                            
+                            {# Seitenzahlen #}
+                            {% set startPage = max(1, pagination.getCurrentPageNumber - 2) %}
+                            {% set endPage = min(pagination.getPageCount, pagination.getCurrentPageNumber + 2) %}
+                            
+                            {% if startPage > 1 %}
+                                <a href="{{ path('admin_candidate_index', {page: 1, search: search, status: current_status}) }}" 
+                                class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">1</a>
+                                {% if startPage > 2 %}
+                                    <span class="flex items-center px-2 text-gray-500">...</span>
+                                {% endif %}
+                            {% endif %}
+                            
+                            {% for page in startPage..endPage %}
+                                {% if page == pagination.getCurrentPageNumber %}
+                                    <button class="btn btn-sm bg-accent/80 text-white btn-active">{{ page }}</button>
+                                {% else %}
+                                    <a href="{{ path('admin_candidate_index', {page: page, search: search, status: current_status}) }}" 
+                                    class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">{{ page }}</a>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if endPage < pagination.getPageCount %}
+                                {% if endPage < pagination.getPageCount - 1 %}
+                                    <span class="flex items-center px-2 text-gray-500">...</span>
+                                {% endif %}
+                                <a href="{{ path('admin_candidate_index', {page: pagination.getPageCount, search: search, status: current_status}) }}" 
+                                class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">{{ pagination.getPageCount }}</a>
+                            {% endif %}
+
+                            {# Nächste Seite #}
+                            {% if pagination.getCurrentPageNumber < pagination.getPageCount %}
+                                <a href="{{ path('admin_candidate_index', {page: pagination.getCurrentPageNumber + 1, search: search, status: current_status}) }}" 
+                                class="btn btn-sm bg-gray-700 text-white hover:bg-gray-600">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            {% else %}
+                                <button class="btn btn-sm bg-gray-800 text-gray-500 cursor-not-allowed" disabled>
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+    {% block javascripts %}
+        {{ parent() }}
+        
+        {% block page_scripts %}
+        
+<script>
+        function openCandidateModal(candidateId) {
+            // Ladeanimation anzeigen
+            document.getElementById('modal-content').innerHTML = `
+                <div class="flex justify-center items-center py-16">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+                    <span class="ml-3 text-gray-300">Lade Daten...</span>
+                </div>
+            `;
+            
+            // Kandidatendaten abrufen
+            fetch(`/admin/candidates/${candidateId}/modal-data`)
+                .then(response => {
+                    if (!response.ok) throw new Error('Ladefehler');
+                    return response.json();
+                })
+                .then(data => {
+                    fillCandidateModal(data);
+                    document.getElementById('candidate-modal').classList.remove('hidden');
+                    
+                    // Kontakt-Button mit echter E-Mail aktualisieren
+                    document.getElementById('contact-candidate-btn').onclick = function() {
+                        contactCandidate(data);
+                    };
+                })
+                .catch(error => {
+                    document.getElementById('modal-content').innerHTML = `
+                        <div class="text-center py-8">
+                            <i class="fas fa-exclamation-triangle text-red-500 text-4xl mb-4"></i>
+                            <h3 class="text-xl font-bold text-white mb-2">Ladefehler</h3>
+                            <p class="text-gray-400">${error.message}</p>
+                            <button onclick="window.location.reload()" class="btn bg-gray-700 text-white mt-4">
+                                <i class="fas fa-redo mr-2"></i>Erneut versuchen
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('candidate-modal').classList.remove('hidden');
+                });
+        }
+
+        function fillCandidateModal(candidate) {
+            console.log('Kandidatendaten:', candidate); // Für Debugging
+            
+            // Statusfarbe bestimmen
+            const statusConfig = {
+                'pending': { class: 'badge-warning text-yellow-300 bg-yellow-900/30', text: 'Ausstehend' },
+                'validated': { class: 'badge-success text-green-300 bg-green-900/30', text: 'Validiert' },
+                'rejected': { class: 'badge-error text-red-300 bg-red-900/30', text: 'Abgelehnt' },
+                'incomplete': { class: 'badge-ghost text-gray-300 bg-gray-900/30', text: 'Unvollständig' }
+            };
+            
+            const status = statusConfig[candidate.status] || statusConfig.pending;
+            
+            // Datum formatieren
+            const inscriptionDate = new Date(candidate.createdAt).toLocaleDateString('de-DE', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+            
+            // HTML für das Modal erstellen
+            let html = `
+                <div class="space-y-6">
+                    <!-- Kopfzeile mit Avatar und Status -->
+                    <div class="flex items-center gap-4 p-4 bg-gray-900/50 rounded-lg border border-gray-700">
+                        <div class="avatar-placeholder w-16 h-16 text-xl">
+                            ${candidate.firstName?.charAt(0) || ''}${candidate.lastName?.charAt(0) || ''}
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <div>
+                                    <h4 class="text-lg font-bold text-white">${candidate.firstName} ${candidate.lastName}</h4>
+                                    <p class="text-gray-400">${candidate.email}</p>
+                                </div>
+                                <span class="badge ${status.class} border border-current">${status.text}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Persönliche Informationen -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 bg-gray-900/50 rounded-lg border border-gray-700">
+                            <h5 class="font-medium text-white mb-2 flex items-center gap-2">
+                                <i class="fas fa-calendar-alt text-blue-400"></i>
+                                Registrierungsdatum
+                            </h5>
+                            <p class="text-gray-300">${inscriptionDate}</p>
+                        </div>
+                        
+                        <div class="p-4 bg-gray-900/50 rounded-lg border border-gray-700">
+                            <h5 class="font-medium text-white mb-2 flex items-center gap-2">
+                                <i class="fas fa-id-card text-green-400"></i>
+                                Kontotyp
+                            </h5>
+                            <p class="text-gray-300">Kandidat</p>
+                        </div>
+                    </div>
+            `;
+            
+            // Abschnitt Berufliche Präferenzen
+            if (candidate.professionalPreference) {
+                const pref = candidate.professionalPreference;
+                html += `
+                    <div class="p-4 bg-gray-900/50 rounded-lg border border-gray-700">
+                        <h4 class="font-medium text-white mb-4 flex items-center gap-2">
+                            <i class="fas fa-briefcase text-yellow-400"></i>
+                            Berufliche Präferenzen
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm text-gray-400">Gesucht</p>
+                                <p class="text-white font-medium">${pref.searchType || 'Nicht angegeben'}</p>
+                            </div>
+                            ${pref.sector ? `
+                            <div>
+                                <p class="text-sm text-gray-400">Bereich</p>
+                                <p class="text-white font-medium">${pref.sector.name || 'Nicht angegeben'}</p>
+                            </div>
+                            ` : ''}
+                            ${pref.desiredSalary ? `
+                            <div>
+                                <p class="text-sm text-gray-400">Wunschgehalt</p>
+                                <p class="text-white font-medium">${pref.desiredSalary} €</p>
+                            </div>
+                            ` : ''}
+                            ${pref.availability ? `
+                            <div>
+                                <p class="text-sm text-gray-400">Verfügbarkeit</p>
+                                <p class="text-white font-medium">${pref.availability}</p>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Abschnitt Qualifikationen
+            if (candidate.qualifications) {
+                const qual = candidate.qualifications;
+                html += `
+                    <div class="p-4 bg-gray-900/50 rounded-lg border border-gray-700">
+                        <h4 class="font-medium text-white mb-4 flex items-center gap-2">
+                            <i class="fas fa-graduation-cap text-purple-400"></i>
+                            Qualifikationen
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm text-gray-400">Bildungsniveau</p>
+                                <p class="text-white font-medium">${qual.educationLevel || 'Nicht angegeben'}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-400">Berufserfahrung</p>
+                                <p class="text-white font-medium">${qual.workExperience || 'Nicht angegeben'}</p>
+                            </div>
+                            ${qual.skills ? `
+                            <div class="md:col-span-2">
+                                <p class="text-sm text-gray-400 mb-2">Fähigkeiten</p>
+                                <div class="flex flex-wrap gap-2">
+                                    ${qual.skills.split(',').map(skill => 
+                                        `<span class="badge bg-gray-700 text-gray-300">${skill.trim()}</span>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Abschnitt Sprachen
+            if (candidate.languages && candidate.languages.length > 0) {
+                html += `
+                    <div class="p-4 bg-gray-900/50 rounded-lg border border-gray-700">
+                        <h4 class="font-medium text-white mb-4 flex items-center gap-2">
+                            <i class="fas fa-language text-red-400"></i>
+                            Sprachen
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${candidate.languages.map(lang => `
+                                <div class="flex items-center justify-between p-3 bg-gray-800/50 rounded border border-gray-700">
+                                    <span class="text-white font-medium">${lang.language}</span>
+                                    <span class="badge bg-gray-700 text-gray-300">${lang.level}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Abschnitt Dokumente (falls verfügbar)
+            if (candidate.documents && candidate.documents.length > 0) {
+                html += `
+                    <div class="p-4 bg-gray-900/50 rounded-lg border border-gray-700">
+                        <h4 class="font-medium text-white mb-4 flex items-center gap-2">
+                            <i class="fas fa-file-alt text-blue-400"></i>
+                            Dokumente
+                        </h4>
+                        <div class="space-y-2">
+                            ${candidate.documents.map(doc => `
+                                <div class="flex items-center justify-between p-3 bg-gray-800/50 rounded border border-gray-700">
+                                    <div>
+                                        <p class="text-white font-medium">${doc.type || 'Dokument'}</p>
+                                        <p class="text-sm text-gray-400">${doc.filename || 'Datei'}</p>
+                                    </div>
+                                    <a href="${doc.url || '#'}" target="_blank" class="btn btn-sm bg-blue-600 text-white">
+                                        <i class="fas fa-download mr-1"></i> Herunterladen
+                                    </a>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // HTML schließen
+            html += `</div>`;
+            
+            // In Modal einfügen
+            document.getElementById('modal-content').innerHTML = html;
+            document.getElementById('modal-candidate-name').textContent = 
+                `Details von ${candidate.firstName} ${candidate.lastName}`;
+        }
+
+        // Funktion zum Kontaktieren eines Kandidaten
+        function contactCandidate(candidate) {
+            window.location.href = "mailto:" + candidate.email + 
+                "?subject=VIETALL - Kontaktaufnahme bezüglich Ihres Profils&body=" +
+                encodeURIComponent(`Hallo ${candidate.firstName},\n\nwir möchten uns gerne mit Ihnen über Ihr Profil austauschen.`);
+        }
+
+        // Funktion zum Schließen des Modals
+        function hideCandidateModal() {
+            document.getElementById('candidate-modal').classList.add('hidden');
+        }
+
+        // Event-Listener initialisieren
+        document.addEventListener('DOMContentLoaded', function() {
+            // Modal mit X-Button schließen
+            document.getElementById('close-candidate-modal').addEventListener('click', hideCandidateModal);
+            
+            // Modal schließen bei Klick außerhalb
+            document.getElementById('candidate-modal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    hideCandidateModal();
+                }
+            });
+            
+            // Mit Escape-Taste schließen
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && !document.getElementById('candidate-modal').classList.contains('hidden')) {
+                    hideCandidateModal();
+                }
+            });
+        });
+        </script>
+        {% endblock %}
+    {% endblock %}
+{% endblock %}
